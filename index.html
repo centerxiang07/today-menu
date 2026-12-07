@@ -374,6 +374,13 @@ body.splash-on{padding-bottom:28px}
 input,textarea,select{font-size:16px!important}
 .fm input,.fm textarea,.fm select,.sbox input,textarea#nt{font-size:16px!important}
 
+
+.ft .ph{flex:1;min-height:0;background:var(--bg2);display:grid;place-items:center;overflow:hidden}
+.ft .ph img{width:100%;height:100%;object-fit:cover}
+.ft .meta{padding:8px 10px}
+.ft .meta .nm{font-size:14px;font-family:var(--serif);font-weight:700}
+.fc .act{margin-top:6px}
+
 </style></head><body>
 <div class="hd"><h1 onclick="tab(0)" style="cursor:pointer" title="回到首页">今天吃什么</h1><span style="display:flex;gap:8px;align-items:center"><button type="button" class="homebtn" onclick="tab(0)" title="首页">🏠</button><button type="button" class="thm" id="thm" onclick="toggleTheme()" title="切换日间/夜间">🌙</button></span></div>
 <p class="sub" id="sub"></p>
@@ -482,7 +489,7 @@ function moveTab(i,d){
 }
 
 
-const kind=d=>d.m==="荤"?"meat":d.m==="素"?"veg":"";
+const kind=d=>!d?"":(d.m==="荤"?"meat":d.m==="素"?"veg":"");
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const PRED={荤:d=>d.t==="菜"&&d.m!=="素",素:d=>d.t==="菜"&&d.m!=="荤",凉:d=>d.t==="菜"&&d.c==="凉",汤:d=>d.t==="汤"};
 const PLAN={
@@ -504,7 +511,21 @@ function planFor(n){
 
 let snd=true,AC=null;
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}if(AC&&AC.state==="suspended")AC.resume();return AC;}
-function tone(f,t0,dur,type,vol,f2){const a=ac();if(!a||!snd)return;const s=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+dur);g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(0.0001,s+dur);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+dur+0.02);}
+function tone(f,t0,dur,type,vol,f2){
+  try{
+    const a=ac();if(!a||!snd)return;
+    const s=a.currentTime+Math.max(0,t0);
+    const o=a.createOscillator(),g=a.createGain();
+    o.type=type||"sine";
+    o.frequency.setValueAtTime(Math.max(40,f),s);
+    if(f2&&f2>0){try{o.frequency.exponentialRampToValueAtTime(Math.max(40,f2),s+dur);}catch(e){o.frequency.setValueAtTime(f2,s+dur);}}
+    const v=Math.max(0.0001,vol||0.05);
+    g.gain.setValueAtTime(v,s);
+    g.gain.exponentialRampToValueAtTime(0.0001,s+Math.max(0.02,dur));
+    o.connect(g);g.connect(a.destination);
+    o.start(s);o.stop(s+dur+0.03);
+  }catch(e){}
+}
 const SFX_LIST=[
   {id:0,n:"清脆叮咚"},
   {id:1,n:"木鱼轻敲"},
@@ -522,48 +543,65 @@ try{sfxId=Math.min(9,Math.max(0,+(localStorage.getItem("eat-sfx")||0)));}catch(e
 function saveSfxId(id){sfxId=id;try{localStorage.setItem("eat-sfx",String(id));}catch(e){}}
 const SFX={
   tick:()=>{
-    if(sfxId===9)tone(200+Math.random()*400,0,0.05,"square",0.05);
-    else if(sfxId===6)tone(800+Math.random()*400,0,0.03,"sawtooth",0.04);
-    else tone(480+Math.random()*160,0,0.04,"square",0.04);
+    if(sfxId===0)tone(1200,0,0.03,"sine",0.06);
+    else if(sfxId===1)tone(180,0,0.05,"triangle",0.1);
+    else if(sfxId===2)tone(90,0,0.04,"sawtooth",0.07);
+    else if(sfxId===3)tone(880+Math.random()*400,0,0.04,"square",0.05);
+    else if(sfxId===4)tone(1400,0,0.08,"sine",0.05,900);
+    else if(sfxId===5)tone(523,0,0.06,"triangle",0.07);
+    else if(sfxId===6)tone(200+Math.random()*800,0,0.025,"sawtooth",0.06);
+    else if(sfxId===7)tone(440,0,0.1,"sine",0.08);
+    else if(sfxId===8){tone(1800,0,0.03,"sine",0.05);tone(2200,0.02,0.03,"sine",0.04);}
+    else tone(150+Math.random()*100,0,0.04,"square",0.07);
   },
   stop:()=>{
-    if(sfxId===2){tone(180,0,0.2,"sawtooth",0.08,60);tone(1200,0.05,0.15,"sine",0.06);}
-    else {tone(200,0,0.14,"square",0.1,90);tone(920,0.03,0.1,"square",0.05);}
+    if(sfxId===0){tone(880,0,0.12,"sine",0.1);tone(1320,0.05,0.12,"sine",0.08);}
+    else if(sfxId===1){tone(160,0,0.15,"triangle",0.12);tone(120,0.08,0.2,"triangle",0.08);}
+    else if(sfxId===2){tone(80,0,0.25,"sawtooth",0.1,40);tone(600,0.1,0.3,"sine",0.05);}
+    else if(sfxId===3){[523,659,784].forEach((f,k)=>tone(f,k*0.06,0.1,"square",0.07));}
+    else if(sfxId===4){tone(1600,0,0.4,"sine",0.08,800);tone(1200,0.05,0.35,"sine",0.05);}
+    else if(sfxId===5){[523,659,784,1047].forEach((f,k)=>tone(f,k*0.07,0.15,"triangle",0.08));}
+    else if(sfxId===6){tone(100,0,0.08,"sawtooth",0.1);tone(900,0.05,0.06,"sawtooth",0.06);}
+    else if(sfxId===7){tone(523,0,0.5,"sine",0.12);tone(784,0.15,0.5,"sine",0.08);}
+    else if(sfxId===8){tone(1500,0,0.05,"sine",0.06);tone(2000,0.06,0.05,"sine",0.05);tone(2500,0.12,0.08,"sine",0.04);}
+    else {tone(200,0,0.1,"square",0.1);tone(100,0.08,0.15,"square",0.08);}
   },
   win:()=>{
-    const seqs=[
-      [523,659,784,1047,1319],
-      [392,494,587,698],
-      [262,330,392,523,659,784],
-      [523,587,659,784,880,1047],
-      [659,784,988,1319],
-      [523,659,784,659,523],
-      [440,554,659,880],
-      [349,440,523,698,880],
-      [587,740,880,1175],
-      [196,247,294,349,392]
-    ];
-    const seq=seqs[sfxId]||seqs[0];
-    const typ=sfxId===6?"sawtooth":sfxId===9?"square":"sine";
-    seq.forEach((f,k)=>tone(f,k*0.08,0.18,typ,0.08));
+    const patterns={
+      0:[[1047,0],[1319,.1],[1568,.2],[2093,.32]],
+      1:[[196,0],[247,.12],[294,.24],[392,.4]],
+      2:[[130,0],[165,.15],[196,.3],[262,.45],[330,.6]],
+      3:[[523,0],[659,.08],[784,.16],[1047,.24],[1319,.32],[1568,.4]],
+      4:[[1319,0],[1047,.15],[1568,.3],[2093,.5]],
+      5:[[523,0],[587,.1],[659,.2],[784,.3],[659,.45],[523,.6]],
+      6:[[110,0],[220,.06],[440,.12],[880,.18],[440,.28]],
+      7:[[349,0],[440,.2],[523,.4],[698,.65]],
+      8:[[1760,0],[2093,.08],[2349,.16],[2794,.28],[2349,.4]],
+      9:[[98,0],[130,.1],[165,.2],[196,.3],[247,.4],[294,.5]]
+    };
+    const seq=patterns[sfxId]||patterns[0];
+    const typ=sfxId===3||sfxId===9?"square":sfxId===6?"sawtooth":sfxId===1||sfxId===5?"triangle":"sine";
+    const vol=sfxId===6||sfxId===9?0.07:0.1;
+    seq.forEach(([f,t])=>tone(f,t,0.22,typ,vol));
   },
   ding:i=>{
-    const bases=[
-      [1175,1319,1397,1568,1760,1976],
-      [880,988,1047,1175],
-      [523,659,784,1047],
-      [784,988,1175,1568],
-      [1047,1319,1568,2093],
-      [659,784,988,1319],
-      [440,554,880,1108],
-      [349,523,698,1047],
-      [1175,1480,1760],
-      [262,330,392,523]
-    ];
-    const arr=bases[sfxId]||bases[0];
+    const sets={
+      0:[1175,1319,1568,1760],
+      1:[196,247,294,349],
+      2:[82,110,147,196],
+      3:[523,659,784,988],
+      4:[1319,1568,1865,2093],
+      5:[523,587,659,784],
+      6:[100,200,400,800],
+      7:[349,440,523,659],
+      8:[1760,1976,2217,2489],
+      9:[123,155,196,247]
+    };
+    const arr=sets[sfxId]||sets[0];
     const f=arr[i%arr.length];
-    const typ=sfxId===6?"sawtooth":sfxId===9?"square":"sine";
-    tone(f,0,0.5,typ,0.14);tone(f*2,0,0.2,"sine",0.03);
+    const typ=sfxId===3||sfxId===9?"square":sfxId===6?"sawtooth":sfxId===1?"triangle":"sine";
+    tone(f,0,0.35,typ,0.12);
+    if(sfxId===0||sfxId===4||sfxId===8)tone(f*1.5,0.02,0.15,"sine",0.04);
   },
   winBell:()=>SFX.win()
 };
@@ -729,27 +767,38 @@ function savePref(){
 }
 
 function draw(n,keep){
-  const plan=planFor(n),out=keep.slice();
+  n=Math.min(20,Math.max(1,n|0));
+  const plan=planFor(n);
+  const out=[];
+  for(let i=0;i<n;i++) out[i]=(keep&&keep[i])?keep[i]:null;
   const used=()=>out.filter(Boolean);
   const base=prefPool(D);
+  const fallback=()=>{const a=D.filter(Boolean);return a.length?rnd(a):{n:"示例菜",t:"菜",m:"素",c:"热",f:"清淡",z:"时蔬",e:"🥬",i:[],s:[]};};
   for(let i=0;i<n;i++){
     if(out[i])continue;
-    let k=plan[i];
+    let k=plan[i]||"荤";
     if(k==="汤凉")k=base.some(d=>d.t==="汤"&&!used().includes(d))?rnd(["汤","凉"]):"凉";
-    const ok=d=>PRED[k](d);
+    const pred=PRED[k]||(()=>true);
     const u=used();
-    let pool=base.filter(d=>ok(d)&&!u.includes(d)&&!u.some(x=>x.z===d.z));
-    if(!pool.length)pool=base.filter(d=>ok(d)&&!u.includes(d));
+    let pool=base.filter(d=>pred(d)&&!u.includes(d)&&!u.some(x=>x.z===d.z));
+    if(!pool.length)pool=base.filter(d=>pred(d)&&!u.includes(d));
     if(!pool.length)pool=base.filter(d=>!u.includes(d));
-    if(!pool.length)pool=D.filter(d=>!u.includes(d));
-    out[i]=pool.length?pickWeighted(pool):(D.length?pickWeighted(D):null);
+    if(!pool.length)pool=D.filter(d=>d&&!u.includes(d));
+    out[i]=pool.length?(pickWeighted(pool)||pool[0]):fallback();
   }
   return out;
 }
 function fill(el,d){
+  if(!el)return;
+  if(!d){el.innerHTML=`<div class="empty" style="padding:12px">—</div>`;return;}
   const pic=d.g?`<img src="${d.th||d.g}" alt="">`:(d.e||"🍽️");
   const meta=[d.t==="汤"?"汤":d.m,d.c,d.f,d.z].filter(Boolean).join(" · ");
-  el.innerHTML=`<div class="pic">${pic}</div><div style="min-width:0"><div class="nm">${d.n}</div><div class="meta">${meta}</div></div>`;
+  // 翻牌背面用 .ph 结构，列表用 .pic
+  if(el.classList&&el.classList.contains("ft")){
+    el.innerHTML=`<div class="ph">${pic}</div><div class="meta"><div class="nm">${d.n}</div><div class="tg">${meta}</div></div>`;
+  }else{
+    el.innerHTML=`<div class="pic">${pic}</div><div style="min-width:0"><div class="nm">${d.n}</div><div class="meta">${meta}</div></div>`;
+  }
 }
 function tab(v){
   view=v;
@@ -778,6 +827,26 @@ function loadGrad(){
 function applyGrad(g){
   g=g||loadGrad();
   document.documentElement.style.setProperty("--hero-grad",g.css);
+  // 同步主色到全站
+  const themes={
+    purple:{gold:"#c4a265",gold2:"#e8d5a8",gold3:"#f5ebd7",purple:"#5b4d9a",purple2:"#ece8f6",blue:"#5b4d9a",blue2:"#ece8f6"},
+    blue:{gold:"#7a9cc4",gold2:"#c5d6e8",gold3:"#e8f0f6",purple:"#2a4a8a",purple2:"#e0e8f4",blue:"#2a4a8a",blue2:"#e0e8f4"},
+    rose:{gold:"#c48a8a",gold2:"#e8c8c8",gold3:"#f6e8e8",purple:"#8a4a5c",purple2:"#f0e4e8",blue:"#8a4a5c",blue2:"#f0e4e8"},
+    green:{gold:"#7aa070",gold2:"#c8dcc0",gold3:"#e8f0e4",purple:"#3d6a50",purple2:"#e0ece4",blue:"#3d6a50",blue2:"#e0ece4"},
+    amber:{gold:"#d4a03a",gold2:"#ecd8a0",gold3:"#f8f0d8",purple:"#8a5a20",purple2:"#f4ead8",blue:"#8a5a20",blue2:"#f4ead8"},
+    ink:{gold:"#8a8680",gold2:"#d0ccc4",gold3:"#eceae6",purple:"#3a3a42",purple2:"#e8e6e4",blue:"#3a3a42",blue2:"#e8e6e4"},
+    peach:{gold:"#e09080",gold2:"#f0d0c8",gold3:"#faf0ec",purple:"#c45c5c",purple2:"#f8e8e4",blue:"#c45c5c",blue2:"#f8e8e4"},
+    ocean:{gold:"#5a9aaa",gold2:"#b8d8e0",gold3:"#e4f2f4",purple:"#1a4a5c",purple2:"#dce8ec",blue:"#1a4a5c",blue2:"#dce8ec"}
+  };
+  const t=themes[g.id]||themes.purple;
+  const root=document.documentElement.style;
+  root.setProperty("--gold",t.gold);
+  root.setProperty("--gold2",t.gold2);
+  root.setProperty("--gold3",t.gold3);
+  root.setProperty("--purple",t.purple);
+  root.setProperty("--purple2",t.purple2);
+  root.setProperty("--blue",t.blue);
+  root.setProperty("--blue2",t.blue2);
   try{localStorage.setItem("eat-grad",g.id);}catch(e){}
 }
 function openGradPicker(){
@@ -875,41 +944,61 @@ function setMode(m){if(busy)return;bx.mode=m;$("m1").className=m==="slot"?"on":"
 function reset(){bx.res=[];bx.locks=[];$("sum").style.display="none";$("ok").style.display="none";bx.logged=false;empty();}
 function run(only){
   if(busy)return;
-  ac();
-  const n=bx.n;
-  if(bx.res.length!==n){bx.res=Array(n).fill(null);bx.locks=Array(n).fill(false);only=undefined;}
-  const keep=bx.res.map((d,i)=>(only!==undefined?i!==only:bx.locks[i])?d:null);
-  bx.res=draw(n,keep,only!==undefined?bx.res[only]:null);bx.logged=false;
-  paint(keep,false);
+  try{
+    ac();
+    const n=Math.min(20,Math.max(1,bx.n|0));
+    bx.n=n;
+    if(bx.res.length!==n){bx.res=Array(n).fill(null);bx.locks=Array(n).fill(false);only=undefined;}
+    const keep=bx.res.map((d,i)=>(only!==undefined?i!==only:bx.locks[i])?d:null);
+    bx.res=draw(n,keep);bx.logged=false;
+    if(!bx.res||!bx.res.length){toast("没有可抽的菜");return;}
+    paint(keep,false);
+  }catch(err){console.error(err);busy=false;toast("开盲盒出错："+((err&&err.message)||err));}
 }
 function paint(keep,still){
   timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];
   const n=bx.res.length,flip=bx.mode==="flip",st=$("stage");
+  if(!st)return;
   st.className=flip?"grid":"";st.style.display="grid";
+  // 道数多时缩短动画，避免卡顿
+  const stagger=n>8?(flip?120:80):(flip?420:480);
+  const baseT=flip?400:(n>8?500:1000);
   st.innerHTML=bx.res.map((d,i)=>{
-    const a=`<div class="act"><button onclick="lock(${i})" id="lk${i}">${bx.locks[i]?"已锁":"锁定"}</button><button onclick="run(${i})">换</button></div>`;
-    return flip?`<div class="fc ${kind(d)}" id="r${i}"><div class="in"><div class="bk">?</div><div class="ft" onclick="detail(${i})"></div></div>${a}</div>`
-      :`<div class="dish-card ${kind(d)}" id="r${i}"><div class="body" onclick="detail(${i})" style="display:flex;gap:12px;align-items:center;flex:1;min-width:0"></div>${a}</div>`;
+    const safe=d||{n:"?",t:"菜",m:"素",c:"热",f:"",z:"",e:"🍽️"};
+    const a=`<div class="act"><button type="button" onclick="lock(${i})" id="lk${i}">${bx.locks[i]?"已锁":"锁定"}</button><button type="button" onclick="run(${i})">换</button></div>`;
+    return flip?`<div class="fc ${kind(safe)}" id="r${i}"><div class="in"><div class="bk">?</div><div class="ft" onclick="detail(${i})"></div></div>${a}</div>`
+      :`<div class="dish-card ${kind(safe)}" id="r${i}"><div class="body" onclick="detail(${i})" style="display:flex;gap:12px;align-items:center;flex:1;min-width:0"></div>${a}</div>`;
   }).join("");
-  const body=i=>flip?$("r"+i).querySelector(".ft"):$("r"+i).querySelector(".body");
-  $("sum").style.display="block";const ok=$("ok");ok.style.display="block";ok.textContent=bx.logged?"✓ 已记入日记":"确定这顿,记入日记";ok.disabled=bx.logged;
-  if(still){bx.res.forEach((d,i)=>{fill(body(i),d);if(flip)$("r"+i).classList.add("on");});return;}
-  busy=true;$("go").disabled=true;$("sum").disabled=true;ok.disabled=true;
+  const body=i=>{const r=$("r"+i);if(!r)return null;return flip?r.querySelector(".ft"):r.querySelector(".body");};
+  const sum=$("sum"),ok=$("ok"),go=$("go");
+  if(sum)sum.style.display="block";
+  if(ok){ok.style.display="block";ok.textContent=bx.logged?"✓ 已记入日记":"确定这顿，记入日记";ok.disabled=!!bx.logged;}
+  if(still){bx.res.forEach((d,i)=>{const el=body(i);if(el)fill(el,d);if(flip&&$("r"+i))$("r"+i).classList.add("on");});return;}
+  busy=true;if(go)go.disabled=true;if(sum)sum.disabled=true;if(ok)ok.disabled=true;
   let end=0;
   bx.res.forEach((d,i)=>{
-    fill(body(i),d);
-    if(keep[i]){if(flip)$("r"+i).classList.add("on");return;}
-    const t=(flip?500:1000)+(flip?i*420:i*480);end=Math.max(end,t);
-    if(flip){timers.push(setTimeout(()=>{$("r"+i).classList.add("on");SFX.ding(i);},t));}
-    else{
-      const r=$("r"+i);r.classList.add("spin");
-      const iv=setInterval(()=>fill(body(i),rnd(D)),70);timers.push(iv);
-      timers.push(setTimeout(()=>{clearInterval(iv);fill(body(i),d);r.classList.remove("spin");r.classList.add("pop");SFX.stop();},t));
+    const el=body(i);if(el)fill(el,d);
+    if(keep&&keep[i]){if(flip&&$("r"+i))$("r"+i).classList.add("on");return;}
+    const t=baseT+i*stagger;end=Math.max(end,t);
+    if(flip){
+      timers.push(setTimeout(()=>{const r=$("r"+i);if(r)r.classList.add("on");try{SFX.ding(i);}catch(e){}},t));
+    }else{
+      const r=$("r"+i);if(r)r.classList.add("spin");
+      // 道数多时降低刷新频率
+      const gap=n>8?120:70;
+      const iv=setInterval(()=>{const el2=body(i);if(el2&&D.length)fill(el2,rnd(D));},gap);
+      timers.push(iv);
+      timers.push(setTimeout(()=>{clearInterval(iv);const el2=body(i);if(el2)fill(el2,d);if(r){r.classList.remove("spin");r.classList.add("pop");}try{SFX.stop();}catch(e){}},t));
     }
   });
-  if(!flip&&end){const tk=setInterval(SFX.tick,75);timers.push(tk);timers.push(setTimeout(()=>clearInterval(tk),end));}
-  if(end)timers.push(setTimeout(()=>flip?SFX.winBell():SFX.win(),end+250));
-  timers.push(setTimeout(()=>{busy=false;$("go").disabled=false;$("sum").disabled=false;ok.disabled=bx.logged;},end+700));
+  if(!flip&&end){
+    const tickGap=n>8?120:80;
+    const tk=setInterval(()=>{try{SFX.tick();}catch(e){}},tickGap);
+    timers.push(tk);
+    timers.push(setTimeout(()=>clearInterval(tk),end));
+  }
+  if(end)timers.push(setTimeout(()=>{try{flip?SFX.winBell():SFX.win();}catch(e){}},end+200));
+  timers.push(setTimeout(()=>{busy=false;if(go)go.disabled=false;if(sum)sum.disabled=false;if(ok)ok.disabled=!!bx.logged;},end+500));
 }
 function lock(i){if(busy)return;bx.locks[i]=!bx.locks[i];$("lk"+i).textContent=bx.locks[i]?"已锁":"锁定";}
 
