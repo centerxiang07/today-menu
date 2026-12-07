@@ -496,24 +496,46 @@ function chkBk(txt){
   if(orphan)W.push(`${orphan} 张照片找不到对应的日记,已跳过。`);
   const miss=diary.reduce((n,e)=>n+(e.mp&&!pk[e.id+":m"]?1:0)+e.d.filter((x,i)=>x.p&&!pk[e.id+":"+i]).length,0);
   if(miss)W.push(`${miss} 张实拍照片在备份里没有找到(导出时可能没选“含日记照片”),原有照片不受影响。`);
-  const sh=shops.filter(s=>s&&S(s.n)&&/^https?:\/\//i.test(S(s.url)));
+  const sh=shops.filter(s=>s&&S(s.n)&&isValidShopLink(S(s.url)));
   dishes.forEach(ensure);
   return {data:{dishes,gone:Array.isArray(gone)?gone:[],diary,gdi:Array.isArray(gdi)?gdi:[],pics:pk,shops:sh,warn:W}};
 }
-const HOT=["盒马","叮咚买菜","美团买菜","京东到家","朴朴超市","山姆","淘宝买菜","拼多多买菜"];
+const HOT=["盒马生鲜","朴朴超市","小象超市","多多买菜","京东到家","叮咚买菜","美团买菜","山姆"];
 function hostOf(u){try{return new URL(u).host}catch(e){return ""}}
+function isMiniLink(u){return /^#小程序:\/\//.test(u)||/^weixin:\/\//i.test(u)||/wxaurl\.cn/i.test(u)||/mp\.weixin\.qq\.com/i.test(u)}
+function isValidShopLink(u){return /^https?:\/\//i.test(u)||isMiniLink(u)}
+function extractShopLink(txt){
+  if(!txt)return "";
+  let m=txt.match(/https?:\/\/[^\s]+/i);if(m)return m[0].replace(/[),.;，。；]+$/,"");
+  m=txt.match(/#小程序:\/\/[^\s]+/);if(m)return m[0].replace(/[),.;，。；]+$/,"");
+  m=txt.match(/weixin:\/\/[^\s]+/i);if(m)return m[0].replace(/[),.;，。；]+$/,"");
+  return "";
+}
+function shopIcon(s){
+  const n=(s.n||""),u=s.url||"";
+  const map=[["盒马","🟢"],["朴朴","🟢"],["小象","🐘"],["多多","💗"],["拼多多","💗"],["pdd","💗"],["京东","🔴"],["叮咚","🥬"],["美团","🟡"],["山姆","🔵"],["淘宝","🧡"],["天猫","🧡"]];
+  for(const[k,ic]of map){if(n.includes(k))return ic}
+  if(isMiniLink(u))return "🟢";
+  return "🛒";
+}
+function linkTip(s){
+  if(s.note)return s.note;
+  const u=s.url||"";
+  if(isMiniLink(u))return "微信小程序";
+  return hostOf(u)||u.slice(0,36);
+}
 function shop(){
-  $("sub").textContent=SH.length?`共 ${SH.length} 个平台,点一下直接打开`:"把常用的买菜平台链接放在这里";
-  $("app").innerHTML=`<button class="sum" style="margin:0 0 12px" onclick="editShop(-1)">＋ 添加买菜平台</button>`+(SH.length?`<div class="list">${SH.map((s,i)=>`<div class="shc"><a href="${q(s.url)}" target="_blank" rel="noopener"><div class="em" style="font-size:28px">🛒</div><div style="min-width:0"><div class="nm">${q(s.n)}</div><div class="tg">${q(s.note||hostOf(s.url))}</div></div><span class="go2">打开 ›</span></a><button onclick="editShop(${i})">编辑</button></div>`).join("")}</div>`:`<div class="empty">还没有添加。点上面的按钮,粘贴平台的链接就行。</div>`)+`<div class="tg" style="margin-top:14px">点平台会在浏览器里打开链接;抽完菜后,在“这顿的食材”里可以先复制清单,再跳转去下单。</div>`;
+  $("sub").textContent=SH.length?`共 ${SH.length} 个平台,点一下直接打开`:"把常用的买菜平台 / 微信小程序放在这里";
+  $("app").innerHTML=`<button class="sum" style="margin:0 0 12px" onclick="editShop(-1)">＋ 添加买菜平台</button>`+(SH.length?`<div class="list">${SH.map((s,i)=>`<div class="shc"><a href="${q(s.url)}" target="_blank" rel="noopener"><div class="em" style="font-size:28px">${shopIcon(s)}</div><div style="min-width:0"><div class="nm">${q(s.n)}</div><div class="tg">${q(linkTip(s))}</div></div><span class="go2">打开 ›</span></a><button onclick="editShop(${i})">编辑</button></div>`).join("")}</div>`:`<div class="empty">还没有添加。点上面的按钮,粘贴网页链接或微信小程序分享链接即可。</div>`)+`<div class="tg" style="margin-top:14px">支持 https 网页链接，也支持微信小程序链接（如 #小程序://...）。在微信里打开小程序链接可直接跳转；抽完菜后可先复制食材清单再去下单。</div>`;
 }
 function editShop(i){
   const s=i<0?{n:"",url:"",note:""}:SH[i];
-  sheet(`<button class="x" onclick="closeSheet()">×</button><h2>${i<0?"添加":"编辑"}买菜平台</h2><div class="fm">${i<0?`<div class="chips">${HOT.map(n=>`<button onclick="$('s_n').value='${n}'">${n}</button>`).join("")}</div>`:""}<label>平台名称<input id="s_n" value="${q(s.n)}"></label><label>链接(可直接粘贴分享文字,会自动提取网址)<input id="s_u" value="${q(s.url)}"></label><label>备注(可不填)<input id="s_t" value="${q(s.note||"")}"></label><div class="tg" id="s_m"></div><button class="go" onclick="saveShop(${i})">保存</button>${i<0?"":`<button class="sum del" onclick="delShop(${i},this)">删除</button>`}</div>`);
+  sheet(`<button class="x" onclick="closeSheet()">×</button><h2>${i<0?"添加":"编辑"}买菜平台</h2><div class="fm">${i<0?`<div class="chips">${HOT.map(n=>`<button onclick="$('s_n').value='${n}'">${n}</button>`).join("")}</div>`:""}<label>平台名称<input id="s_n" value="${q(s.n)}"></label><label>链接（网页 https 或微信小程序 #小程序://，可直接粘贴分享文字）<input id="s_u" value="${q(s.url)}" placeholder="https://... 或 #小程序://..."></label><label>备注(可不填)<input id="s_t" value="${q(s.note||"")}"></label><div class="tg" id="s_m"></div><button class="go" onclick="saveShop(${i})">保存</button>${i<0?"":`<button class="sum del" onclick="delShop(${i},this)">删除</button>`}</div>`);
 }
 function saveShop(i){
-  const n=$("s_n").value.trim(),u=($("s_u").value.match(/https?:\/\/[^\s]+/i)||[""])[0],t=$("s_t").value.trim();
+  const n=$("s_n").value.trim(),u=extractShopLink($("s_u").value),t=$("s_t").value.trim();
   if(!n){$("s_m").textContent="请填写平台名称";return;}
-  if(!u){$("s_m").textContent="请粘贴以 http:// 或 https:// 开头的链接";return;}
+  if(!u){$("s_m").textContent="请粘贴 https 链接，或微信小程序链接（#小程序://...）";return;}
   const o={id:i<0?Math.random().toString(36).slice(2,10):SH[i].id,n,url:u,note:t,u:Date.now()};
   if(i<0)SH.push(o);else SH[i]=o;save();closeSheet();shop();
 }
