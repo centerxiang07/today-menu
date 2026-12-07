@@ -310,7 +310,7 @@ const SFX={
   winBell:()=>[1047,1319,1568,2093].forEach((f,k)=>tone(f,k*0.1,0.6,"sine",0.13))
 };
 function setSnd(v){snd=v;$("s1").className=v?"on":"";$("s2").className=v?"":"on";if(v)SFX.ding(0);}
-const bx={n:4,mode:"slot",res:[],locks:[]};let busy=false,timers=[],view=1,filt="全部";
+const bx={n:4,mode:"slot",res:[],locks:[]};let busy=false,timers=[],view=1,filt="全部",filtR="全部";
 
 function draw(n,keep){
   const plan=PLAN[n].slice(),out=keep.slice();
@@ -353,7 +353,7 @@ function homeSearch(kw){
   kw=(kw||"").trim().toLowerCase();
   if(!kw){box.style.display="none";box.innerHTML="";return;}
   const hit=D.filter(d=>{
-    const bag=[d.n,d.z,d.f,d.m,d.c,d.t,(d.i||[]).join(" "),d.e].join(" ").toLowerCase();
+    const bag=[d.n,d.z,d.f,d.m,d.c,d.t,d.r,normCat(d.r),(d.i||[]).join(" "),d.e].join(" ").toLowerCase();
     return kw.split(/\s+/).every(k=>bag.includes(k));
   }).slice(0,20);
   box.style.display="grid";
@@ -421,16 +421,26 @@ function lock(i){if(busy)return;bx.locks[i]=!bx.locks[i];$("lk"+i).textContent=b
 
 function menu(){
   $("sub").textContent=`共 ${D.length} 道菜`;
+  if(typeof filtR==="undefined")window.filtR="全部";
+  const R=["全部",...CATS];
   const F=["全部","荤","素","凉","热","汤"];
-  const ok=d=>filt==="全部"||(filt==="荤"&&d.t==="菜"&&d.m!=="素")||(filt==="素"&&d.t==="菜"&&d.m!=="荤")||(filt==="凉"&&d.c==="凉")||(filt==="热"&&d.c==="热")||(filt==="汤"&&d.t==="汤");
-  $("app").innerHTML=`<button class="sum" style="margin:0 0 12px" onclick="editDish(-1)">＋ 添加菜品</button><button class="sum" style="margin:-4px 0 12px" onclick="impSheet()">导入表格(Excel)</button><div class="chips">${F.map(f=>`<button class="${f===filt?"on":""}" onclick="filt='${f}';menu()">${f}</button>`).join("")}</div>
-  <div class="list">${D.filter(ok).map(d=>`<div class="row ${kind(d)}"><div class="body" onclick="openDish(${D.indexOf(d)})"><div class="em">${emo(d)}</div><div><div class="nm">${d.n}</div><div class="tg">${d.t==="汤"?"汤":d.m} · ${d.c} · ${d.f} · ${d.z}</div></div></div></div>`).join("")}</div>
+  const okR=d=>filtR==="全部"||normCat(d.r)===filtR;
+  const ok=d=>okR(d)&&(filt==="全部"||(filt==="荤"&&d.t==="菜"&&d.m!=="素")||(filt==="素"&&d.t==="菜"&&d.m!=="荤")||(filt==="凉"&&d.c==="凉")||(filt==="热"&&d.c==="热")||(filt==="汤"&&d.t==="汤"));
+  const list=D.filter(ok);
+  const cnt=c=>D.filter(d=>c==="全部"?true:normCat(d.r)===c).length;
+  $("app").innerHTML=`<button class="sum" style="margin:0 0 12px" onclick="editDish(-1)">＋ 添加菜品</button><button class="sum" style="margin:-4px 0 12px" onclick="impSheet()">导入表格(Excel)</button>
+  <div class="tg" style="margin:0 0 6px">菜系</div>
+  <div class="chips">${R.map(f=>`<button class="${f===filtR?"on":""}" onclick="filtR='${f}';menu()">${f}${f==="全部"?"":" "+cnt(f)}</button>`).join("")}</div>
+  <div class="tg" style="margin:10px 0 6px">类型</div>
+  <div class="chips">${F.map(f=>`<button class="${f===filt?"on":""}" onclick="filt='${f}';menu()">${f}</button>`).join("")}</div>
+  <div class="tg" style="margin:8px 0">${filtR==="全部"?"全部":filtR} · 显示 ${list.length} 道</div>
+  <div class="list">${list.map(d=>`<div class="row ${kind(d)}"><div class="body" onclick="openDish(${D.indexOf(d)})"><div class="em">${emo(d)}</div><div><div class="nm">${d.n}</div><div class="tg">${normCat(d.r)} · ${d.t==="汤"?"汤":d.m} · ${d.c} · ${d.f} · ${d.z}</div></div></div></div>`).join("")}</div>
   <div class="line" style="margin-top:18px;gap:8px"><button class="sum" style="margin:0" onclick="exportBk()">导出备份</button><button class="sum" style="margin:0" onclick="$('imp').click()">导入备份</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="importBk(this.files[0])"></div><button class="sum" style="margin-top:10px" onclick="exportBk(true)">导出备份(含日记照片)</button><button class="sum" style="margin-top:10px" onclick="famSheet()">家庭共享设置</button>`;
 }
 function detail(i){if(busy)return;openDish(D.indexOf(bx.res[i]));}
 function openDish(k){
   const d=D[k];
-  sheet(`<button class="x" onclick="closeSheet()">×</button>${d.g?`<img src="${d.g}" alt="" style="width:100%;border-radius:12px;margin:8px 0 12px;display:block">`:""}<h2>${d.g?"":d.e+" "}${d.n}</h2><div class="tg">${d.t==="汤"?"汤":d.m} · ${d.c} · ${d.f} · 主料 ${d.z}</div>
+  sheet(`<button class="x" onclick="closeSheet()">×</button>${d.g?`<img src="${d.g}" alt="" style="width:100%;border-radius:12px;margin:8px 0 12px;display:block">`:""}<h2>${d.g?"":d.e+" "}${d.n}</h2><div class="tg">${normCat(d.r)} · ${d.t==="汤"?"汤":d.m} · ${d.c} · ${d.f} · 主料 ${d.z}</div>
   <h3>食材</h3><ul>${d.i.map(x=>`<li>${x}</li>`).join("")}</ul><h3>做法</h3><ol>${d.s.map(x=>`<li>${x}</li>`).join("")}</ol>
   ${d.v?`<a class="vid" href="${q(d.v)}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;color:var(--blue);font-weight:600">▶ 打开视频</a><button class="vid" style="width:100%;margin-top:8px" onclick="navigator.clipboard.writeText('${d.v}');this.textContent='已复制'">复制链接</button>`:`<div class="tg" style="margin-top:14px">还没有添加视频链接</div>`}<button class="sum" style="margin-top:16px" onclick="editDish(${k})">编辑这道菜</button>`);
 }
@@ -451,7 +461,19 @@ async function kvSet(v){try{const d=await idb();return await new Promise(ok=>{co
 const META={v:1,gone:[],gdi:[],fam:""};
 // 【云端预留接口】以后接入云服务时,只需给 Store.cloud 赋值:{load:async(口令)=>数据或null, save:async(口令,数据)=>{}},苹果和安卓访问同一份。
 const Store={cloud:null};
-function ensure(d){if(!d.id)d.id=Math.random().toString(36).slice(2,10);if(!d.u)d.u=Date.now();return d;}
+function ensure(d){if(!d.id)d.id=Math.random().toString(36).slice(2,10);if(!d.u)d.u=Date.now();d.r=normCat(d.r);return d;}
+const CATS=["中国菜","日韩料理","东南亚风味","西餐","其他"];
+function normCat(x){
+  const s=String(x==null?"":x).trim();
+  if(!s)return "其他";
+  if(CATS.includes(s))return s;
+  const t=s.toLowerCase();
+  if(/中国|中餐|川|粤|湘|鲁|苏|浙|闽|徽|京|沪|家常|火锅|烧烤|东北|西北|云贵|江浙|本帮|淮扬|客家/.test(s))return "中国菜";
+  if(/日韩|日本|韩国|日料|韩餐|寿司|刺身|拉面|居酒屋|韩式|日式/.test(s))return "日韩料理";
+  if(/东南亚|泰国|泰式|越南|马来|新加坡|印尼|咖喱|冬阴|越南粉/.test(s))return "东南亚风味";
+  if(/西餐|欧|美式|意式|法式|意面|披萨|牛排|沙拉|汉堡|西班牙|希腊/.test(s))return "西餐";
+  return "其他";
+}
 function pack(){return {v:2,dishes:D,gone:META.gone,fam:META.fam,diary:DI,gdi:META.gdi,shops:SH};}
 function merge(a,b){const m={},g={};[...a.dishes,...b.dishes].forEach(d=>{if(!m[d.id]||d.u>m[d.id].u)m[d.id]=d;});[...(a.gone||[]),...(b.gone||[])].forEach(x=>{if(!g[x.id]||x.u>g[x.id].u)g[x.id]=x;});return {v:1,dishes:Object.values(m).filter(d=>!g[d.id]||d.u>g[d.id].u),gone:Object.values(g),fam:a.fam||b.fam,diary:(()=>{const x=mergeDi(a.diary||[],b.diary||[],a.gdi,b.gdi);return x.list;})(),gdi:mergeDi([],[],a.gdi,b.gdi).gone,shops:mergeSh(a.shops||[],b.shops||[])};}
 function save(){kvSet(pack()).then(ok=>{if(!ok)toast("没能保存到这台设备,新加的内容关闭后会丢失。请先导出备份。")});if(Store.cloud&&META.fam)Store.cloud.save(META.fam,pack()).catch(()=>{});}
@@ -1120,7 +1142,7 @@ function nuCard(e){
 }
 function proc(f){return new Promise(res=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const mk=(w,h,q)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),r=Math.max(w/im.width,h/im.height),sw=im.width*r,sh=im.height*r;x.drawImage(im,(w-sw)/2,(h-sh)/2,sw,sh);return c.toDataURL("image/jpeg",q);};const o={g:mk(1200,900,.82),th:mk(480,360,.75)};URL.revokeObjectURL(u);res(o);};im.onerror=()=>res(null);im.src=u;});}
 function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();try{const bin=atob($("xsrc").textContent.trim()),u=Uint8Array.from(bin,c=>c.charCodeAt(0)),s=document.createElement("script");s.textContent=new TextDecoder().decode(u);document.head.appendChild(s);window.XLSX?ok():no(new Error("load"));}catch(e){no(new Error("load"));}});}
-function impSheet(){sheet(`<button class="x" onclick="closeSheet()">×</button><h2>导入表格</h2><div class="tg">使用“菜品录入模板”填写的 Excel。已有同名的菜会跳过,不会覆盖。</div><div class="fm"><label>1. 选择 Excel 文件<input id="i_x" type="file" accept=".xlsx,.xls"></label><label>2. 选择菜品照片(可多选,文件名要和表格里一致,可不选)<input id="i_p" type="file" accept="image/*" multiple></label><button class="go" id="i_go" onclick="runImp()">开始导入</button><div class="tg" id="i_msg"></div></div>`);}
+function impSheet(){sheet(`<button class="x" onclick="closeSheet()">×</button><h2>导入表格</h2><div class="tg">使用菜品 Excel 模板。可在「分类 / 菜系 / 标签」列填写：中国菜、日韩料理、东南亚风味、西餐、其他（也支持川菜、日料、泰式等，会自动归类）。已有同名菜会跳过。</div><div class="fm"><label>1. 选择 Excel 文件<input id="i_x" type="file" accept=".xlsx,.xls"></label><label>2. 选择菜品照片(可多选,文件名要和表格里一致,可不选)<input id="i_p" type="file" accept="image/*" multiple></label><button class="go" id="i_go" onclick="runImp()">开始导入</button><div class="tg" id="i_msg"></div></div>`);}
 async function runImp(){
   const fx=$("i_x").files[0],msg=$("i_msg");if(!fx){msg.textContent="请先选择 Excel 文件";return;}
   $("i_go").disabled=true;msg.textContent="正在读取表格…";
@@ -1128,16 +1150,40 @@ async function runImp(){
     await loadXLSX();
     const wb=XLSX.read(await fx.arrayBuffer(),{type:"array"}),ws=wb.Sheets["菜品"]||wb.Sheets[wb.SheetNames[0]];
     const S=x=>String(x==null?"":x).trim(),L=x=>S(x).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-    const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:""}).slice(1).filter(r=>S(r[0]));
+    const raw=XLSX.utils.sheet_to_json(ws,{header:1,defval:""});
+    const head=raw[0]||[];
+    const col=name=>{const i=head.findIndex(h=>S(h).replace(/\s/g,"").includes(name));return i;};
+    // 默认列序兼容旧模板；若有表头“分类/菜系/标签”则自动识别
+    let ix={n:0,t:1,m:2,c:3,f:4,z:5,i:6,s:7,p:8,v:9,r:-1};
+    const h0=S(head[0]);
+    if(h0&&(/菜名|名称|名字/.test(h0)||head.some(h=>/分类|菜系|标签/.test(S(h))))){
+      const find=(...ks)=>{for(const k of ks){const i=col(k);if(i>=0)return i;}return -1;};
+      ix.n=find("菜名","名称","名字");if(ix.n<0)ix.n=0;
+      ix.t=find("类型","类别");if(ix.t<0)ix.t=1;
+      ix.m=find("荤素");if(ix.m<0)ix.m=2;
+      ix.c=find("凉热","冷热");if(ix.c<0)ix.c=3;
+      ix.f=find("口味","味道");if(ix.f<0)ix.f=4;
+      ix.z=find("主料","主要食材");if(ix.z<0)ix.z=5;
+      ix.i=find("食材","材料");if(ix.i<0)ix.i=6;
+      ix.s=find("步骤","做法","烹饪");if(ix.s<0)ix.s=7;
+      ix.p=find("图片","照片","文件名");if(ix.p<0)ix.p=8;
+      ix.v=find("视频","链接");if(ix.v<0)ix.v=9;
+      ix.r=find("分类","菜系","标签","风味");
+    }
+    // 若表头无分类列，尝试第 11 列（索引 10）
+    if(ix.r<0&&head.length>10)ix.r=10;
+    if(ix.r<0)ix.r=10;
+    const rows=raw.slice(1).filter(r=>S(r[ix.n]));
     const pics={};[...$("i_p").files].forEach(f=>pics[f.name.normalize("NFC")]=f);
     const have=new Set(D.map(d=>d.n)),skip=[],nopic=[];let add=0;
     for(let k=0;k<rows.length;k++){
-      const r=rows[k],n=S(r[0]);
+      const r=rows[k],n=S(r[ix.n]);
       if(have.has(n)){skip.push(n);continue;}
       msg.textContent=`正在导入 ${k+1} / ${rows.length}：${n}`;
-      const o={n,t:["菜","汤","主食"].includes(S(r[1]))?S(r[1]):"菜",m:["荤","素","荤素搭配"].includes(S(r[2]))?S(r[2]):"荤素搭配",c:S(r[3])==="凉"?"凉":"热",f:S(r[4])||"家常",z:S(r[5])||n,e:"🍽️",
-        i:L(r[6]).map(x=>x.replace(/^(\D+?)(\d.*)$/,(a,b,c)=>/\s$/.test(b)?a:b+" "+c)),s:L(r[7]).map(x=>x.replace(/^\d+\s*[.、．]\s*/,"")),v:(S(r[9]).match(/https?:\/\/\S+/)||[""])[0]};
-      const pf=S(r[8]);
+      const o={n,t:["菜","汤","主食"].includes(S(r[ix.t]))?S(r[ix.t]):"菜",m:["荤","素","荤素搭配"].includes(S(r[ix.m]))?S(r[ix.m]):"荤素搭配",c:S(r[ix.c])==="凉"?"凉":"热",f:S(r[ix.f])||"家常",z:S(r[ix.z])||n,r:normCat(S(r[ix.r])),e:"🍽️",
+        i:L(r[ix.i]).map(x=>x.replace(/^(\D+?)(\d.*)$/,(a,b,c)=>/\s$/.test(b)?a:b+" "+c)),s:L(r[ix.s]).map(x=>x.replace(/^\d+\s*[.、．]\s*/,"")),v:(S(r[ix.v]).match(/https?:\/\/\S+/)||[""])[0]};
+      const pf=S(r[ix.p]);
+
       if(pf){const f=pics[pf.normalize("NFC")];if(f){const p=await proc(f);if(p){o.g=p.g;o.th=p.th;}}else nopic.push(n);}
       ensure(o);D.push(o);have.add(n);add++;
       if(add%10===0)save();
@@ -1150,10 +1196,11 @@ async function runImp(){
 function afterChange(){bx.res=[];bx.locks=[];closeSheet();menu();}
 let pend;
 function editDish(k){
-  const d=k<0?{n:"",e:"🍽️",t:"菜",m:"荤",c:"热",f:"",z:"",i:[],s:[],v:""}:D[k];pend=undefined;
+  const d=k<0?{n:"",e:"🍽️",t:"菜",m:"荤",c:"热",f:"",z:"",r:"中国菜",i:[],s:[],v:""}:D[k];pend=undefined;
   const o=(a,v)=>a.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
   sheet(`<button class="x" onclick="closeSheet()">×</button><h2>${k<0?"添加菜品":"编辑菜品"}</h2><div class="fm">
   <label>菜名<input id="f_n" value="${q(d.n)}"></label>
+  <label>菜系分类<select id="f_r">${o(CATS,normCat(d.r))}</select></label>
   <div class="two"><label>类型<select id="f_t">${o(["菜","汤","主食"],d.t)}</select></label><label>荤素<select id="f_m">${o(["荤","素","荤素搭配"],d.m)}</select></label></div>
   <div class="two"><label>凉热<select id="f_c">${o(["热","凉"],d.c)}</select></label><label>口味<input id="f_f" value="${q(d.f)}"></label></div>
   <div class="two"><label>主料<input id="f_z" value="${q(d.z)}"></label><label>无图时的图标<input id="f_e" value="${q(d.e)}"></label></div>
@@ -1168,7 +1215,7 @@ function pick(f){if(!f)return;const im=new Image();im.onload=()=>{const c=docume
 function saveDish(k){
   const v=id=>$(id).value.trim(),L=id=>$(id).value.split("\n").map(s=>s.trim()).filter(Boolean);
   if(!v("f_n")){$("f_n").focus();return;}
-  const o={n:v("f_n"),t:v("f_t"),m:v("f_m"),c:v("f_c"),f:v("f_f")||"家常",z:v("f_z")||v("f_n"),e:v("f_e")||"🍽️",i:L("f_i"),s:L("f_s"),v:(v("f_v").match(/https?:\/\/[^\s]+/)||[""])[0]};
+  const o={n:v("f_n"),t:v("f_t"),m:v("f_m"),c:v("f_c"),f:v("f_f")||"家常",z:v("f_z")||v("f_n"),r:normCat(v("f_r")),e:v("f_e")||"🍽️",i:L("f_i"),s:L("f_s"),v:(v("f_v").match(/https?:\/\/[^\s]+/)||[""])[0]};
   const old=k<0?{}:D[k];if(old.g)o.g=old.g;if(pend)o.g=pend;if(old.id)o.id=old.id;o.u=Date.now();ensure(o);
   if(k<0)D.push(o);else D[k]=o;
   save();afterChange();
