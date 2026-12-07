@@ -442,6 +442,67 @@ body.splash-on .tabs{display:none!important}
   .row.spin .body{animation:none}.fc .in{transition:none}
   *{scroll-behavior:auto!important}
 }
+
+/* Splash 1:1 polish */
+.splash{padding:8px 0 28px}
+.splash .hero{text-align:center;padding:18px 10px 22px}
+.splash .hero .logo{
+  width:88px;height:88px;border-radius:26px;margin:0 auto 16px;
+  background:linear-gradient(145deg,#3a5fad 0%,#2a4a8a 55%,#c9a227 160%);
+  display:grid;place-items:center;
+  box-shadow:0 16px 36px rgba(42,74,138,.28),inset 0 1px 0 rgba(255,255,255,.25);
+  position:relative;
+}
+.splash .hero .logo-plate{font-size:40px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.15));line-height:1}
+.splash .hero h2{
+  font-family:var(--serif);font-size:28px;margin:0 0 8px;letter-spacing:.12em;font-weight:700;color:var(--ink);
+}
+.splash .hero p{margin:0 0 14px;color:var(--mute);font-size:13px;letter-spacing:.06em}
+.btn-ghost{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:10px 18px;border-radius:999px;border:1px solid var(--line2);
+  background:var(--card);color:var(--ink2);font-size:13px;font-weight:600;
+  box-shadow:var(--shadow-sm);
+}
+.btn-search{
+  padding:12px 16px;border-radius:14px;border:1px solid var(--line);
+  background:var(--card);font-size:14px;color:var(--blue);font-weight:700;
+  box-shadow:var(--shadow-sm);flex:none;
+}
+.sbox{display:flex;gap:10px;margin:0 0 16px}
+.sbox input{
+  flex:1;padding:14px 16px;border-radius:16px;border:1px solid var(--line);
+  background:var(--card);font-size:15px;box-shadow:var(--shadow-sm);
+}
+.mod-feature,.mod-inv{
+  width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+  padding:16px 16px;margin:0 0 12px;border-radius:20px;
+  border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);
+}
+.mod-feature .mi,.mod-inv .mi{margin:0;width:52px;height:52px;border-radius:16px;font-size:26px}
+.mod-feature .mi-cal{background:linear-gradient(145deg,#ffe8b0,#f5d78a)}
+.mod-inv .mi{background:linear-gradient(145deg,#d8eef8,#b9d9ea)}
+.mod-txt{min-width:0;text-align:left}
+.mod-txt .mt{margin:0 0 4px}
+.mod-txt .md{margin:0}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mod{
+  border:1px solid var(--line);border-radius:20px;padding:20px 16px 18px;
+  background:var(--card);text-align:left;box-shadow:var(--shadow);
+  transition:transform .15s var(--ease),box-shadow .2s;
+}
+.mod:active{transform:scale(.98)}
+.mod .mi{
+  width:48px;height:48px;border-radius:16px;display:grid;place-items:center;
+  font-size:24px;margin-bottom:14px;
+}
+.mod .mt{font-family:var(--serif);font-size:18px;font-weight:700;margin:0 0 6px;letter-spacing:.04em}
+.mod .md{font-size:12px;color:var(--mute);line-height:1.5;margin:0}
+.mod.m1 .mi{background:linear-gradient(145deg,#ffe8c8,#f5d4a0)}
+.mod.m2 .mi{background:linear-gradient(145deg,#d8f0e0,#b8e0c8)}
+.mod.m3 .mi{background:linear-gradient(145deg,#dce6f8,#c5d3ea)}
+.mod.m4 .mi{background:linear-gradient(145deg,#f8e0dc,#ecc8c4)}
+
 </style></head><body>
 <div class="hd"><h1 onclick="tab(0)" style="cursor:pointer" title="回到首页">今天吃什么</h1><span style="display:flex;gap:8px;align-items:center"><button type="button" class="homebtn" onclick="tab(0)" title="首页">🏠</button><button type="button" class="thm" id="thm" onclick="toggleTheme()" title="切换日间/夜间">🌙</button></span></div>
 <p class="sub" id="sub"></p>
@@ -745,14 +806,37 @@ function tab(v){
 }
 function splash(){
   $("sub").textContent="";
-  const n=D.length, s=SH.length;
-  $("app").innerHTML=`<div class="splash"><div class="hero"><div class="logo">🍽️</div><h2>今天吃什么</h2><p>选菜 · 搭配 · 下单，一顿轻松搞定</p>
-  <button type="button" class="sum" style="margin:14px auto 0;display:inline-block" onclick="openPref()">设置忌口 / 偏好</button></div>
-  <div class="sbox"><input id="qhome" type="search" placeholder="搜索菜库：菜名 / 主料 / 口味" oninput="homeSearch(this.value)" enterkeyhint="search"><button type="button" onclick="homeSearch($('qhome').value)">搜索</button></div>
+  const n=D.length, s=SH.length, invN=INV.length;
+  $("app").innerHTML=`<div class="splash">
+  <div class="hero">
+    <div class="logo" aria-hidden="true"><span class="logo-plate">🍽️</span></div>
+    <h2>今天吃什么</h2>
+    <p>选菜 · 搭配 · 下单，一顿轻松搞定</p>
+    <button type="button" class="btn-ghost" onclick="openPref()">设置忌口 / 偏好</button>
+  </div>
+  <div class="sbox">
+    <input id="qhome" type="search" placeholder="搜索菜库：菜名 / 主料 / 口味" oninput="homeSearch(this.value)" enterkeyhint="search">
+    <button type="button" class="btn-search" onclick="homeSearch($('qhome').value)">搜索</button>
+  </div>
   <div class="sres" id="sres" style="display:none"></div>
-  <button type="button" class="mod m1" style="width:100%;margin-bottom:12px;display:flex;align-items:center;gap:14px;padding:16px" onclick="try{tab(5)}catch(e){alert(e.message)}"><div class="mi" style="margin:0">📅</div><div style="text-align:left"><div class="mt">本周菜单</div><p class="md" style="margin:0">排一周 · 一键购物清单 · 做完记日记</p></div></button>
-  <div class="mods"><button type="button" class="mod m1" onclick="tab(1)"><div class="mi">🎲</div><div class="mt">开盲盒</div><p class="md">随机抽一顿搭配好的饭</p></button><button type="button" class="mod m2" onclick="tab(2)"><div class="mi">📖</div><div class="mt">菜库</div><p class="md">已有 ${n} 道菜，随时可加</p></button><button type="button" class="mod m3" onclick="tab(3)"><div class="mi">📝</div><div class="mt">日记</div><p class="md">看看最近都吃了什么</p></button><button type="button" class="mod m4" onclick="tab(4)"><div class="mi">🛒</div><div class="mt">买菜</div><p class="md">${s?s+" 个平台，一键打开":"添加常用买菜入口"}</p></button></div>
-  <button type="button" class="sum" style="width:100%;margin-top:10px" onclick="tab(6)">库存 ${INV.length?INV.length+" 项":"空"} · 快过期优先用</button></div>`;
+  <button type="button" class="mod mod-feature" onclick="tab(5)">
+    <div class="mi mi-cal">📅</div>
+    <div class="mod-txt">
+      <div class="mt">本周菜单</div>
+      <p class="md">排一周 · 一键购物清单 · 做完记日记</p>
+    </div>
+  </button>
+  <div class="mods">
+    <button type="button" class="mod m1" onclick="tab(1)"><div class="mi">🎲</div><div class="mt">开盲盒</div><p class="md">随机抽一顿搭配好的饭</p></button>
+    <button type="button" class="mod m2" onclick="tab(2)"><div class="mi">📖</div><div class="mt">菜库</div><p class="md">已有 ${n} 道菜，随时可加</p></button>
+    <button type="button" class="mod m3" onclick="tab(3)"><div class="mi">📝</div><div class="mt">日记</div><p class="md">看看最近都吃了什么</p></button>
+    <button type="button" class="mod m4" onclick="tab(4)"><div class="mi">🛒</div><div class="mt">买菜</div><p class="md">${s?s+" 个平台，一键打开":"添加常用买菜入口"}</p></button>
+  </div>
+  <button type="button" class="mod mod-inv" onclick="tab(6)">
+    <div class="mi">🧊</div>
+    <div class="mod-txt"><div class="mt">库存</div><p class="md">${invN?invN+" 项在库 · 快过期优先用":"记录已有食材，抽菜优先消耗"}</p></div>
+  </button>
+</div>`;
 }
 function homeSearch(kw){
   const box=$("sres");if(!box)return;
