@@ -1002,8 +1002,8 @@ function linkTip(s){
 function mondayOf(ts){
   const d=new Date(ts);const day=d.getDay();const diff=(day+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-diff);return d;
 }
-function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-function parseYmd(s){const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c);}
+function ymd(d){const x=(d instanceof Date)?d:new Date(d);if(isNaN(x.getTime()))x=new Date();return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");}
+function parseYmd(s){const p=String(s||"").split("-").map(Number);const a=p[0],b=p[1],c=p[2];const d=new Date(a,(b||1)-1,c||1);if(isNaN(d.getTime()))return mondayOf(Date.now());return d;}
 function ensureWeek(start){
   if(!WP||typeof WP!=="object")WP={start:"",days:{}};
   if(!WP.days)WP.days={};
