@@ -169,6 +169,31 @@ body.splash-on .tabs{display:none!important}
 .tabs-edit .rowt .hm{color:var(--mute);cursor:grab;padding:0 4px}
 .tabs-edit .rowt label{flex:1;display:flex;align-items:center;gap:8px}
 
+
+.tabs-edit .rowt{padding:16px 14px;min-height:56px;border-radius:14px;font-size:17px;gap:12px}
+.tabs-edit .rowt label{font-size:17px;gap:12px}
+.tabs-edit .rowt input{width:22px;height:22px;accent-color:var(--blue)}
+.tabs-edit .hm{font-size:28px;padding:8px 14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;line-height:1}
+.tabs-edit .mov{display:flex;flex-direction:column;gap:4px}
+.tabs-edit .mov button{width:40px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--ink)}
+.sbox{display:flex;gap:8px;margin:0 0 18px;align-items:center}
+.sbox input{flex:1;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:15px;color:var(--ink)}
+.sbox button{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--blue);font-weight:600}
+.sres{display:grid;gap:8px;margin:0 0 18px;max-height:240px;overflow:auto}
+.sres .srow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:left}
+.sres .srow .em{width:44px;height:44px;border-radius:12px;font-size:24px;display:grid;place-items:center;background:var(--blue2);flex:none;overflow:hidden}
+.sres .srow .em img{width:100%;height:100%;object-fit:cover}
+.sres .srow .nm{font-weight:700;font-family:var(--serif);font-size:16px}
+.nuchart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 14px}
+.nuchart .ch-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.nuchart .ch-h .ttl{font-size:14px;font-weight:700}
+.nuchart .rng{display:flex;flex-wrap:wrap;gap:6px}
+.nuchart .rng button{padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:12px;color:var(--mute)}
+.nuchart .rng button.on{background:var(--blue2);color:var(--blue);font-weight:600;border-color:transparent}
+.nuchart svg{width:100%;height:180px;display:block}
+.nuchart .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}
+.nuchart .leg i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+
 </style></head><body>
 <div class="hd"><h1 onclick="tab(0)" style="cursor:pointer" title="回到首页">今天吃什么</h1><span style="display:flex;gap:8px;align-items:center"><button type="button" class="homebtn" onclick="tab(0)" title="首页">🏠</button><button type="button" class="thm" id="thm" onclick="toggleTheme()" title="切换日间/夜间">🌙</button></span></div>
 <p class="sub" id="sub"></p>
@@ -244,10 +269,10 @@ function bindTabReorder(){
   });
 }
 function editTabs(){
-  sheet(`<button class="x" onclick="closeSheet()">×</button><h2>自定义底部导航</h2><div class="tg" style="margin-bottom:10px">勾选显示的入口，按住右侧 ≡ 拖动可排序（也可在底栏长按拖动）。</div><div id="tabEditList"></div><button class="go" style="margin-top:12px" onclick="closeSheet();renderTabs()">完成</button>`);
+  sheet(`<button class="x" onclick="closeSheet()">×</button><h2>自定义底部导航</h2><div class="tg" style="margin-bottom:14px;line-height:1.5">打开/关闭入口，用 ▲▼ 调整顺序，也可按住右侧大按钮拖动。</div><div id="tabEditList"></div><button class="go" style="margin-top:16px;padding:16px;font-size:17px" onclick="closeSheet();renderTabs()">完成</button>`);
   const box=$("tabEditList");
   const paint=()=>{
-    box.innerHTML=TABO.map((t,i)=>`<div class="rowt" data-i="${i}"><label><input type="checkbox" ${t.on?"checked":""} onchange="TABO[${i}].on=this.checked;saveTabs()"> ${tabName(t.id)}</label><span class="hm" data-drag="${i}">≡</span></div>`).join("");
+    box.innerHTML=TABO.map((t,i)=>`<div class="rowt" data-i="${i}"><label><input type="checkbox" ${t.on?"checked":""} onchange="TABO[${i}].on=this.checked;saveTabs()"><span style="font-size:18px;font-weight:600">${tabName(t.id)}</span></label><div class="mov"><button type="button" onclick="moveTab(${i},-1)">▲</button><button type="button" onclick="moveTab(${i},1)">▼</button></div><span class="hm" data-drag="${i}">≡</span></div>`).join("");
     box.querySelectorAll("[data-drag]").forEach(h=>{
       h.addEventListener("pointerdown",e=>{
         e.preventDefault();
@@ -262,6 +287,11 @@ function editTabs(){
     });
   };
   paint();
+}
+function moveTab(i,d){
+  const j=i+d;if(j<0||j>=TABO.length)return;
+  const it=TABO.splice(i,1)[0];TABO.splice(j,0,it);saveTabs();
+  const box=$("tabEditList");if(box)editTabs();
 }
 
 
@@ -313,7 +343,26 @@ function tab(v){
 function splash(){
   $("sub").textContent="";
   const n=D.length, s=SH.length;
-  $("app").innerHTML=`<div class="splash"><div class="hero"><div class="logo">🍽️</div><h2>今天吃什么</h2><p>选菜 · 搭配 · 下单，一顿轻松搞定</p></div><div class="mods"><button type="button" class="mod m1" onclick="tab(1)"><div class="mi">🎲</div><div class="mt">开盲盒</div><p class="md">随机抽一顿搭配好的饭</p></button><button type="button" class="mod m2" onclick="tab(2)"><div class="mi">📖</div><div class="mt">菜库</div><p class="md">已有 ${n} 道菜，随时可加</p></button><button type="button" class="mod m3" onclick="tab(3)"><div class="mi">📝</div><div class="mt">日记</div><p class="md">看看最近都吃了什么</p></button><button type="button" class="mod m4" onclick="tab(4)"><div class="mi">🛒</div><div class="mt">买菜</div><p class="md">${s?s+" 个平台，一键打开":"添加常用买菜入口"}</p></button></div></div>`;
+  $("app").innerHTML=`<div class="splash"><div class="hero"><div class="logo">🍽️</div><h2>今天吃什么</h2><p>选菜 · 搭配 · 下单，一顿轻松搞定</p></div>
+  <div class="sbox"><input id="qhome" type="search" placeholder="搜索菜库：菜名 / 主料 / 口味" oninput="homeSearch(this.value)" enterkeyhint="search"><button type="button" onclick="homeSearch($('qhome').value)">搜索</button></div>
+  <div class="sres" id="sres" style="display:none"></div>
+  <div class="mods"><button type="button" class="mod m1" onclick="tab(1)"><div class="mi">🎲</div><div class="mt">开盲盒</div><p class="md">随机抽一顿搭配好的饭</p></button><button type="button" class="mod m2" onclick="tab(2)"><div class="mi">📖</div><div class="mt">菜库</div><p class="md">已有 ${n} 道菜，随时可加</p></button><button type="button" class="mod m3" onclick="tab(3)"><div class="mi">📝</div><div class="mt">日记</div><p class="md">看看最近都吃了什么</p></button><button type="button" class="mod m4" onclick="tab(4)"><div class="mi">🛒</div><div class="mt">买菜</div><p class="md">${s?s+" 个平台，一键打开":"添加常用买菜入口"}</p></button></div></div>`;
+}
+function homeSearch(kw){
+  const box=$("sres");if(!box)return;
+  kw=(kw||"").trim().toLowerCase();
+  if(!kw){box.style.display="none";box.innerHTML="";return;}
+  const hit=D.filter(d=>{
+    const bag=[d.n,d.z,d.f,d.m,d.c,d.t,(d.i||[]).join(" "),d.e].join(" ").toLowerCase();
+    return kw.split(/\s+/).every(k=>bag.includes(k));
+  }).slice(0,20);
+  box.style.display="grid";
+  if(!hit.length){box.innerHTML=`<div class="tg" style="padding:12px;text-align:center">没有找到「${kw}」相关菜品</div>`;return;}
+  box.innerHTML=hit.map(d=>{
+    const k=D.indexOf(d);
+    const ic=d.th||d.g?`<img src="${d.th||d.g}" alt="">`:(d.e||"🍽️");
+    return `<button type="button" class="srow" onclick="openDish(${k})"><div class="em">${ic}</div><div style="min-width:0"><div class="nm">${q(d.n)}</div><div class="tg">${d.t==="汤"?"汤":d.m} · ${d.c} · ${d.f} · ${d.z}</div></div></button>`;
+  }).join("");
 }
 
 function home(){
@@ -506,6 +555,80 @@ async function delPh(eid,i,b){
   e.u=Date.now();save();reopen(eid);
 }
 let CUR=null;
+function entryNutr(e){
+  const T={kc:0,p:0,f:0,c:0};
+  (e.d||[]).forEach(x=>{const d=dv(x);if(!d)return;const n=nutr(d);T.kc+=n.kc;T.p+=n.p;T.f+=n.f;T.c+=n.c;});
+  return T;
+}
+function dayKey(t){const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function nuTrend(e,range){
+  range=range||window._nuRange||"7";
+  window._nuRange=range;
+  const now=new Date(e.t);
+  const today=dayKey(e.t);
+  // collect by day
+  const map=new Map();
+  DI.forEach(x=>{
+    const k=dayKey(x.t);
+    const n=entryNutr(x);
+    if(!map.has(k))map.set(k,{p:0,f:0,c:0,kc:0,n:0});
+    const o=map.get(k);o.p+=n.p;o.f+=n.f;o.c+=n.c;o.kc+=n.kc;o.n++;
+  });
+  let keys=[];
+  if(range==="1"){
+    keys=[today];
+  }else{
+    const days=range==="30"?30:range==="all"?0:+range;
+    if(days){
+      for(let i=days-1;i>=0;i--){
+        const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);
+        keys.push(dayKey(d.getTime()));
+      }
+    }else{
+      keys=[...map.keys()].sort();
+      if(keys.length>60)keys=keys.slice(-60);
+    }
+  }
+  const pts=keys.map(k=>{
+    const o=map.get(k)||{p:0,f:0,c:0};
+    return {k,p:+o.p.toFixed(1),f:+o.f.toFixed(1),c:+o.c.toFixed(1)};
+  });
+  const W=320,H=160,padL=32,padR=10,padT=14,padB=28;
+  const maxY=Math.max(1,...pts.flatMap(p=>[p.p,p.f,p.c]));
+  const xAt=i=>padL+(pts.length<=1? (W-padL-padR)/2 : i*(W-padL-padR)/Math.max(pts.length-1,1));
+  const yAt=v=>padT+(1-v/maxY)*(H-padT-padB);
+  const series=[{k:"p",col:"#3b82f6",name:"蛋白质"},{k:"f",col:"#f59e0b",name:"脂肪"},{k:"c",col:"#10b981",name:"碳水"}];
+  const path=sk=>{
+    if(!pts.length)return "";
+    return pts.map((p,i)=>(i?"L":"M")+xAt(i).toFixed(1)+","+yAt(p[sk]).toFixed(1)).join(" ");
+  };
+  const circles=sk=>pts.map((p,i)=>`<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p[sk]).toFixed(1)}" r="2.5" fill="${series.find(s=>s.k===sk).col}"/>`).join("");
+  const xlabels=pts.length<=1
+    ? `<text x="${xAt(0)}" y="${H-8}" text-anchor="middle" font-size="10" fill="currentColor">${pts[0]?pts[0].k.slice(5):""}</text>`
+    : pts.map((p,i)=>{
+        if(pts.length>10 && i!==0 && i!==pts.length-1 && i%Math.ceil(pts.length/4))return "";
+        return `<text x="${xAt(i)}" y="${H-8}" text-anchor="middle" font-size="9" fill="currentColor">${p.k.slice(5)}</text>`;
+      }).join("");
+  const grid=[0,0.5,1].map(t=>{
+    const y=yAt(maxY*t);
+    return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="currentColor" stroke-opacity=".12"/><text x="${padL-4}" y="${y+3}" text-anchor="end" font-size="9" fill="currentColor">${Math.round(maxY*t)}</text>`;
+  }).join("");
+  const cur=pts.find(p=>p.k===today)||pts[pts.length-1]||{p:0,f:0,c:0};
+  const rng=[["1","当天"],["7","近7天"],["30","近30天"],["all","全部"]];
+  return `<div class="nuchart" id="nuchart">
+    <div class="ch-h"><span class="ttl">营养趋势 (g)</span>
+      <div class="rng">${rng.map(([v,lab])=>`<button type="button" class="${range===v?"on":""}" onclick="window._nuRange='${v}';reopen('${e.id}')">${lab}</button>`).join("")}</div>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}
+      ${series.map(s=>`<path d="${path(s.k)}" fill="none" stroke="${s.col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}
+      ${series.map(s=>circles(s.k)).join("")}
+      ${xlabels}
+    </svg>
+    <div class="leg">${series.map(s=>`<span><i style="background:${s.col}"></i>${s.name}</span>`).join("")}
+      <span style="margin-left:auto">本窗口合计 蛋白 ${pts.reduce((a,p)=>a+p.p,0).toFixed(0)} · 脂肪 ${pts.reduce((a,p)=>a+p.f,0).toFixed(0)} · 碳水 ${pts.reduce((a,p)=>a+p.c,0).toFixed(0)} g</span>
+    </div>
+  </div>`;
+}
 function openDi(id){
   const e=DI.find(x=>x.id===id);if(!e)return;CUR=e;
   let el=$("pg");if(!el){el=document.createElement("div");el.id="pg";document.body.appendChild(el);}
@@ -558,7 +681,7 @@ function openDi(id){
 
   el.innerHTML=`<div class="pgbar"><span style="display:flex;gap:6px"><button onclick="closePg()">‹ 返回</button><button onclick="tab(0);closePg(true)">🏠 首页</button></span><span><button onclick="expDi('png')">图片</button><button onclick="expDi('pdf')">PDF</button><button onclick="expDi('doc')">Word</button></span></div>
   <div class="pgin"><div class="pgd">${fd(e.t)}</div><div class="pgt">周${"日一二三四五六"[new Date(e.t).getDay()]} ${ft(e.t)} · 共 ${e.d.length} 道</div>
-  ${nuCard(e)}
+  ${nuCard(e)}${nuTrend(e, window._nuRange||"7")}
   <div class="gal">
     <div class="gal-h"><span>实拍图</span><span class="tg">${gKeys.length}/3 张合照</span></div>
     <div class="gbig" id="gbig"><div class="gbig-track" id="gtrack" style="width:${Math.max(gKeys.length,1)*100}%">${groupSlides}</div>${dots}</div>
