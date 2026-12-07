@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>今天吃什么</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -120,7 +120,7 @@ body.splash-on{padding-bottom:28px}
 .splash{padding:0 0 24px;margin:-8px -16px 0;padding:0 16px 24px}
 .splash-hero{
   margin:0 -16px 18px;padding:28px 20px 22px;
-  background:linear-gradient(165deg,#3d3560 0%,#6b5b8a 28%,#c4a882 70%,#f7f1e8 100%);
+  background:var(--hero-grad,linear-gradient(165deg,#3d3560 0%,#6b5b8a 28%,#c4a882 70%,#f7f1e8 100%));
   border-radius:0 0 28px 28px;color:#fff;position:relative;
 }
 .splash-hero .hd-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
@@ -300,7 +300,8 @@ body.splash-on{padding-bottom:28px}
 .bk{background:repeating-linear-gradient(45deg,var(--gold) 0 10px,#a88b4a 10px 20px);display:grid;place-items:center;font-family:var(--serif);color:#fff;font-size:20px}
 .ft{background:var(--card);border:1px solid var(--line);transform:rotateY(180deg);display:flex;flex-direction:column;overflow:hidden}
 .ft .ph{flex:1;background:var(--bg2);display:grid;place-items:center;overflow:hidden}
-.ft .ph img{width:100%;height:100%;object-fit:cover}
+.ft .ph img{width:100%;height:100%;object-fit:contain;background:var(--bg2)}
+.ph.big img,.gbig-slide img{object-fit:contain}
 .ft .meta{padding:10px}
 .mask{position:fixed;inset:0;background:rgba(20,16,12,.4);backdrop-filter:blur(6px);z-index:30;display:none}
 .sheet{
@@ -369,6 +370,10 @@ body.splash-on{padding-bottom:28px}
 .tabs-edit .mov button{width:40px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
 .vid{margin-top:8px}
 .chipa{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;text-decoration:none;color:var(--ink)}
+
+input,textarea,select{font-size:16px!important}
+.fm input,.fm textarea,.fm select,.sbox input,textarea#nt{font-size:16px!important}
+
 </style></head><body>
 <div class="hd"><h1 onclick="tab(0)" style="cursor:pointer" title="回到首页">今天吃什么</h1><span style="display:flex;gap:8px;align-items:center"><button type="button" class="homebtn" onclick="tab(0)" title="首页">🏠</button><button type="button" class="thm" id="thm" onclick="toggleTheme()" title="切换日间/夜间">🌙</button></span></div>
 <p class="sub" id="sub"></p>
@@ -480,17 +485,99 @@ function moveTab(i,d){
 const kind=d=>d.m==="荤"?"meat":d.m==="素"?"veg":"";
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const PRED={荤:d=>d.t==="菜"&&d.m!=="素",素:d=>d.t==="菜"&&d.m!=="荤",凉:d=>d.t==="菜"&&d.c==="凉",汤:d=>d.t==="汤"};
-const PLAN={2:["荤","素"],3:["荤","素","汤凉"],4:["荤","荤","素","凉"],5:["荤","荤","素","素","凉"],6:["荤","荤","素","素","凉","汤"]};
+const PLAN={
+  1:["荤"],
+  2:["荤","素"],
+  3:["荤","素","汤凉"],
+  4:["荤","荤","素","凉"],
+  5:["荤","荤","素","素","凉"],
+  6:["荤","荤","素","素","凉","汤"]
+};
+function planFor(n){
+  if(PLAN[n])return PLAN[n].slice();
+  // 7-20: 循环搭配
+  const base=["荤","素","凉","汤","荤","素"];
+  const out=[];
+  for(let i=0;i<n;i++)out.push(base[i%base.length]);
+  return out;
+}
+
 let snd=true,AC=null;
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}if(AC&&AC.state==="suspended")AC.resume();return AC;}
 function tone(f,t0,dur,type,vol,f2){const a=ac();if(!a||!snd)return;const s=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+dur);g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(0.0001,s+dur);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+dur+0.02);}
+const SFX_LIST=[
+  {id:0,n:"清脆叮咚"},
+  {id:1,n:"木鱼轻敲"},
+  {id:2,n:"开香槟"},
+  {id:3,n:"游戏通关"},
+  {id:4,n:"风铃声"},
+  {id:5,n:"钢琴跳音"},
+  {id:6,n:"电子脉冲"},
+  {id:7,n:"温暖钟声"},
+  {id:8,n:"小鸟叽喳"},
+  {id:9,n:"复古街机"}
+];
+let sfxId=0;
+try{sfxId=Math.min(9,Math.max(0,+(localStorage.getItem("eat-sfx")||0)));}catch(e){}
+function saveSfxId(id){sfxId=id;try{localStorage.setItem("eat-sfx",String(id));}catch(e){}}
 const SFX={
-  tick:()=>tone(480+Math.random()*160,0,0.04,"square",0.04),
-  stop:()=>{tone(200,0,0.14,"square",0.1,90);tone(920,0.03,0.1,"square",0.05)},
-  win:()=>[523,659,784,1047,1319].forEach((f,k)=>tone(f,k*0.08,0.16,"square",0.07)),
-  ding:i=>{const f=[1175,1319,1397,1568,1760,1976][i%6];tone(f,0,0.55,"sine",0.16);tone(f*2.76,0,0.2,"sine",0.04);tone(f*0.8,0.13,0.7,"sine",0.14)},
-  winBell:()=>[1047,1319,1568,2093].forEach((f,k)=>tone(f,k*0.1,0.6,"sine",0.13))
+  tick:()=>{
+    if(sfxId===9)tone(200+Math.random()*400,0,0.05,"square",0.05);
+    else if(sfxId===6)tone(800+Math.random()*400,0,0.03,"sawtooth",0.04);
+    else tone(480+Math.random()*160,0,0.04,"square",0.04);
+  },
+  stop:()=>{
+    if(sfxId===2){tone(180,0,0.2,"sawtooth",0.08,60);tone(1200,0.05,0.15,"sine",0.06);}
+    else {tone(200,0,0.14,"square",0.1,90);tone(920,0.03,0.1,"square",0.05);}
+  },
+  win:()=>{
+    const seqs=[
+      [523,659,784,1047,1319],
+      [392,494,587,698],
+      [262,330,392,523,659,784],
+      [523,587,659,784,880,1047],
+      [659,784,988,1319],
+      [523,659,784,659,523],
+      [440,554,659,880],
+      [349,440,523,698,880],
+      [587,740,880,1175],
+      [196,247,294,349,392]
+    ];
+    const seq=seqs[sfxId]||seqs[0];
+    const typ=sfxId===6?"sawtooth":sfxId===9?"square":"sine";
+    seq.forEach((f,k)=>tone(f,k*0.08,0.18,typ,0.08));
+  },
+  ding:i=>{
+    const bases=[
+      [1175,1319,1397,1568,1760,1976],
+      [880,988,1047,1175],
+      [523,659,784,1047],
+      [784,988,1175,1568],
+      [1047,1319,1568,2093],
+      [659,784,988,1319],
+      [440,554,880,1108],
+      [349,523,698,1047],
+      [1175,1480,1760],
+      [262,330,392,523]
+    ];
+    const arr=bases[sfxId]||bases[0];
+    const f=arr[i%arr.length];
+    const typ=sfxId===6?"sawtooth":sfxId===9?"square":"sine";
+    tone(f,0,0.5,typ,0.14);tone(f*2,0,0.2,"sine",0.03);
+  },
+  winBell:()=>SFX.win()
 };
+function openSfxPicker(){
+  sheet(`<button class="x" onclick="closeSheet()">×</button><h2>开盲盒音效</h2>
+  <div class="tg" style="margin-bottom:10px">点名称试听，选中后自动保存。</div>
+  <div style="display:grid;gap:8px">${SFX_LIST.map(s=>`
+    <button type="button" onclick="saveSfxId(${s.id});SFX.ding(0);closeSheet();toast('音效：${s.n}');if(view===1)home();"
+      style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:2px solid ${sfxId===s.id?'var(--gold)':'var(--line)'};background:var(--card);text-align:left;font-weight:600">
+      <span>${s.n}</span>
+      ${sfxId===s.id?'<span style="margin-left:auto;color:var(--gold);font-size:12px">使用中</span>':''}
+    </button>`).join("")}</div>`);
+}
+
 function setSnd(v){snd=!!v;const a=$("s1"),b=$("s2"),sw=$("sndsw");if(a)a.className=snd?"on":"";if(b)b.className=snd?"":"on";if(sw)sw.className="switch "+(snd?"on":"");if(snd)try{SFX.ding(0);}catch(e){}}
 const bx={n:4,mode:"slot",res:[],locks:[]};let busy=false,timers=[],view=1,filt="全部",filtR="全部";
 
@@ -642,7 +729,7 @@ function savePref(){
 }
 
 function draw(n,keep){
-  const plan=PLAN[n].slice(),out=keep.slice();
+  const plan=planFor(n),out=keep.slice();
   const used=()=>out.filter(Boolean);
   const base=prefPool(D);
   for(let i=0;i<n;i++){
@@ -672,6 +759,40 @@ function tab(v){
   renderTabs();
   v==1?home():v==2?menu():v==3?diary():v==4?shop():v==5?weekPlan():v==6?invPage():shop();
 }
+
+const GRAD_PRESETS=[
+  {id:"purple",name:"紫金暮色",css:"linear-gradient(165deg,#3d3560 0%,#6b5b8a 28%,#c4a882 70%,#f7f1e8 100%)"},
+  {id:"blue",name:"靛蓝晨光",css:"linear-gradient(165deg,#1e3a5f 0%,#3d6b9a 35%,#b8c9a8 75%,#f7f1e8 100%)"},
+  {id:"rose",name:"玫瑰奶茶",css:"linear-gradient(165deg,#5c3a4a 0%,#a67b8a 30%,#e0c4b0 70%,#f7f1e8 100%)"},
+  {id:"green",name:"抹茶奶油",css:"linear-gradient(165deg,#2d4a3e 0%,#5a8a6a 30%,#c4d4a8 70%,#f7f1e8 100%)"},
+  {id:"amber",name:"琥珀暖阳",css:"linear-gradient(165deg,#5a3a1e 0%,#c4923a 35%,#e8d4a0 70%,#f7f1e8 100%)"},
+  {id:"ink",name:"墨色极简",css:"linear-gradient(165deg,#1a1a1e 0%,#3a3a42 40%,#c8c4bc 75%,#f7f1e8 100%)"},
+  {id:"peach",name:"蜜桃苏打",css:"linear-gradient(165deg,#c45c5c 0%,#e8a090 30%,#f5dcc8 70%,#f7f1e8 100%)"},
+  {id:"ocean",name:"海盐青空",css:"linear-gradient(165deg,#1a4a5c 0%,#3a8aaa 35%,#a8d4e0 70%,#f7f1e8 100%)"}
+];
+function loadGrad(){
+  try{const id=localStorage.getItem("eat-grad")||"purple";
+    return GRAD_PRESETS.find(g=>g.id===id)||GRAD_PRESETS[0];
+  }catch(e){return GRAD_PRESETS[0];}
+}
+function applyGrad(g){
+  g=g||loadGrad();
+  document.documentElement.style.setProperty("--hero-grad",g.css);
+  try{localStorage.setItem("eat-grad",g.id);}catch(e){}
+}
+function openGradPicker(){
+  const cur=loadGrad();
+  sheet(`<button class="x" onclick="closeSheet()">×</button><h2>首页顶栏配色</h2>
+  <div class="tg" style="margin-bottom:12px">选择一套渐变，立即生效并记住。</div>
+  <div style="display:grid;gap:10px">${GRAD_PRESETS.map(g=>`
+    <button type="button" onclick="applyGrad(GRAD_PRESETS.find(x=>x.id==='${g.id}'));closeSheet();if(view===0)splash();toast('已切换：${g.name}')"
+      style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:2px solid ${cur.id===g.id?'var(--gold)':'var(--line)'};background:var(--card);text-align:left">
+      <span style="width:56px;height:40px;border-radius:10px;background:${g.css};flex:none;box-shadow:var(--shadow-sm)"></span>
+      <span style="font-weight:700;font-size:15px">${g.name}</span>
+      ${cur.id===g.id?'<span style="margin-left:auto;color:var(--gold)">使用中</span>':''}
+    </button>`).join("")}</div>`);
+}
+
 function splash(){
   $("sub").textContent="";
   document.body.classList.add("splash-on");
@@ -683,7 +804,7 @@ function splash(){
     <div class="hd-row">
       <div class="brand">今天吃什么</div>
       <div class="icon-btns">
-        <button type="button" onclick="tab(0)" title="首页">🏠</button>
+        <button type="button" onclick="openGradPicker()" title="顶栏配色">🎨</button>
         <button type="button" onclick="toggleTheme()" title="昼夜">🌙</button>
       </div>
     </div>
@@ -734,11 +855,11 @@ function homeSearch(kw){
 
 function home(){
   $("sub").textContent="";
-  $("app").innerHTML=`<div class="page-title"><h2>今天吃什么</h2><div class="div"></div></div>
-  <div class="ctl">
+  $("app").innerHTML=`<div class="ctl">
     <div class="line"><span class="lab">🍴 这顿吃几道</span><div class="step"><button type="button" onclick="setN(-1)">−</button><b id="nn">${bx.n}</b><button type="button" onclick="setN(1)">+</button></div></div>
     <div class="line"><span class="lab">选择模式</span><div class="seg"><button type="button" id="m1" class="${bx.mode==="slot"?"on":""}" onclick="setMode('slot')">🎰 老虎机</button><button type="button" id="m2" class="${bx.mode==="flip"?"on":""}" onclick="setMode('flip')">🃏 翻牌</button></div></div>
     <div class="line"><span class="lab">🔊 音效</span><button type="button" class="switch ${snd?"on":""}" id="sndsw" onclick="setSnd(!snd);this.className='switch '+(snd?'on':'')"><i></i></button></div>
+    <button type="button" class="sum" style="width:100%" onclick="openSfxPicker()">音效风格 · ${(SFX_LIST.find(x=>x.id===sfxId)||{}).n||"清脆叮咚"}</button>
     <button class="go" id="go" onclick="run()">开盲盒 ✦</button>
   </div>
   <div class="result-head">今日开盒结果</div>
@@ -749,7 +870,7 @@ function home(){
   bx.res.length?paint(bx.res.map(d=>d),true):empty();
 }
 function empty(){$("stage").innerHTML='<div class="empty">选好道数，点「开盲盒」抽取今日菜单</div>';}
-function setN(x){if(busy)return;bx.n=Math.min(6,Math.max(2,bx.n+x));$("nn").textContent=bx.n;reset();}
+function setN(x){if(busy)return;bx.n=Math.min(20,Math.max(1,bx.n+x));$("nn").textContent=bx.n;reset();}
 function setMode(m){if(busy)return;bx.mode=m;$("m1").className=m==="slot"?"on":"";$("m2").className=m==="flip"?"on":"";reset();}
 function reset(){bx.res=[];bx.locks=[];$("sum").style.display="none";$("ok").style.display="none";bx.logged=false;empty();}
 function run(only){
@@ -1575,8 +1696,9 @@ function weekShopList(){
 }
 
 function shop(){
-  $("sub").textContent=SH.length?`共 ${SH.length} 个平台 · 左滑编辑 · 长按拖动排序`:"把常用的买菜平台 / 微信小程序放在这里";
-  $("app").innerHTML=`<button class="sum" style="margin:0 0 12px" onclick="editShop(-1)">＋ 添加买菜平台</button>`+(SH.length?`<div class="list" id="shopList">${SH.map((s,i)=>`<div class="shc" data-i="${i}"><div class="shc-actions"><button type="button" data-edit="${i}">编辑</button></div><div class="shc-front" data-i="${i}"><div class="shc-main">${shopIconHtml(s)}<div style="min-width:0"><div class="nm">${q(s.n)}</div><div class="tg">${q(linkTip(s))}</div></div><span class="go2">打开 ›</span></div></div></div>`).join("")}</div>`:`<div class="empty">还没有添加。点上面的按钮,粘贴网页链接或微信小程序分享链接即可。</div>`);
+  $("sub").textContent="";
+  $("app").innerHTML=`<div class="menu-head"><h2>买菜</h2><p>常用平台 · 左滑编辑 · 长按排序</p></div>
+  <div class="menu-actions"><button type="button" onclick="editShop(-1)">＋ 添加买菜平台</button></div>`+(SH.length?`<div class="list" id="shopList">${SH.map((s,i)=>`<div class="shc" data-i="${i}"><div class="shc-actions"><button type="button" data-edit="${i}">编辑</button></div><div class="shc-front" data-i="${i}"><div class="shc-main">${shopIconHtml(s)}<div style="min-width:0"><div class="nm">${q(s.n)}</div><div class="tg">${q(linkTip(s))}</div></div><span class="go2">打开 ›</span></div></div></div>`).join("")}</div>`:`<div class="empty">还没有添加。点上面的按钮,粘贴网页链接或微信小程序分享链接即可。</div>`);
   bindShopGestures();
 }
 let _shopOpen=null,_drag={};
@@ -1850,7 +1972,7 @@ kvGet().then(v=>{
     if(Array.isArray(p.inv))INV=p.inv;
   }catch(err){console.error("load data",err);}
   try{D.forEach(ensure);backfill();}catch(err){console.error("ensure",err);}
-  try{renderTabs();tab(0);}catch(err){console.error("boot ui",err);try{splash();}catch(e2){}}
+  try{applyGrad(loadGrad());renderTabs();tab(0);}catch(err){console.error("boot ui",err);try{applyGrad();splash();}catch(e2){}}
   try{save();}catch(err){}
   if(Store.cloud&&META.fam)Store.cloud.load(META.fam).then(r=>{if(r&&r.dishes){const m=merge(pack(),r);D=m.dishes;META.gone=m.gone;DI=m.diary;META.gdi=m.gdi;SH=m.shops;if(m.week)WP=m.week;backfill();save();if(view==2)menu();}}).catch(()=>{});
 }).catch(err=>{console.error("kvGet",err);try{renderTabs();tab(0);}catch(e){}});
