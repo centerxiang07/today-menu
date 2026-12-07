@@ -1848,8 +1848,23 @@ function importBk(f){
   r.readAsText(f);
 }
 function famSheet(){sheet(`<button class="x" onclick="closeSheet()">×</button><h2>家庭共享</h2><div class="tg">${Store.cloud?"云同步已开启":"云同步还未开通,目前每台手机的菜品各自保存。"}</div><div class="fm"><label>家庭口令(全家填同一个)<input id="f_fam" value="${q(META.fam)}" placeholder="一串只有家人知道的长口令"></label><button class="go" onclick="META.fam=$('f_fam').value.trim();save();closeSheet()">保存口令</button></div><div class="tg" style="margin-top:12px">口令先存在本机;开通云同步后,苹果和安卓手机输入同一口令就能共用同一份菜品。</div>`);}
-kvGet().then(v=>{const p=Array.isArray(v)?{dishes:v}:v;if(p&&p.dishes&&p.dishes.length){D=p.dishes;META.gone=p.gone||[];META.fam=p.fam||"";}
-  if(p&&p.diary)DI=p.diary;META.gdi=(p&&p.gdi)||[];if(p&&p.shops)SH=p.shops;if(p&&p.week)WP=p.week;if(p&&p.pref)PREF=Object.assign(PREF,p.pref);if(Array.isArray(p.inv))INV=p.inv;D.forEach(ensure);backfill();renderTabs();tab(0);save();
-  if(Store.cloud&&META.fam)Store.cloud.load(META.fam).then(r=>{if(r&&r.dishes){const m=merge(pack(),r);D=m.dishes;META.gone=m.gone;DI=m.diary;META.gdi=m.gdi;SH=m.shops;if(m.week)WP=m.week;backfill();save();if(view==2)menu();}}).catch(()=>{});});
-try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});}catch(e){}
+kvGet().then(v=>{
+  try{
+    const p=Array.isArray(v)?{dishes:v}:(v&&typeof v==="object"?v:{});
+    if(p.dishes&&p.dishes.length){D=p.dishes;META.gone=p.gone||[];META.fam=p.fam||"";}
+    if(p.diary)DI=p.diary;
+    META.gdi=p.gdi||[];
+    if(p.shops)SH=p.shops;
+    if(p.week)WP=p.week;
+    if(p.pref)PREF=Object.assign(PREF,p.pref);
+    if(Array.isArray(p.inv))INV=p.inv;
+  }catch(err){console.error("load data",err);}
+  try{D.forEach(ensure);backfill();}catch(err){console.error("ensure",err);}
+  try{renderTabs();tab(0);}catch(err){console.error("boot ui",err);try{splash();}catch(e2){}}
+  try{save();}catch(err){}
+  if(Store.cloud&&META.fam)Store.cloud.load(META.fam).then(r=>{if(r&&r.dishes){const m=merge(pack(),r);D=m.dishes;META.gone=m.gone;DI=m.diary;META.gdi=m.gdi;SH=m.shops;if(m.week)WP=m.week;backfill();save();if(view==2)menu();}}).catch(()=>{});
+}).catch(err=>{console.error("kvGet",err);try{renderTabs();tab(0);}catch(e){}});
+try{if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").then(reg=>{
+  if(reg&&reg.update)reg.update();
+}).catch(()=>{});}catch(e){}
 </script></body></html>
