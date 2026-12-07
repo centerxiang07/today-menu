@@ -258,6 +258,8 @@ function saveTabs(){try{localStorage.setItem("eat-tabs",JSON.stringify(TABO));}c
 function tabName(id){return (TAB_DEF.find(t=>t.id===id)||{}).n||"";}
 function renderTabs(){
   const el=$("tabs");if(!el)return;
+  // 确保新模块「菜单」在旧本地配置里也存在
+  if(!TABO.some(t=>t.id===5)){TABO.splice(1,0,{id:5,on:true});saveTabs();}
   const vis=TABO.filter(t=>t.on);
   if(!vis.length){TABO=TAB_DEF.map(t=>({id:t.id,on:true}));saveTabs();return renderTabs();}
   el.innerHTML=vis.map(t=>`<button type="button" id="t${t.id}" data-id="${t.id}" class="${view===t.id?"on":""}" onclick="tab(${t.id})">${tabName(t.id)}</button>`).join("")+`<button type="button" id="tcfg" title="调整导航" onclick="editTabs()" style="flex:0;padding:10px 12px;color:var(--mute)">⋯</button>`;
@@ -368,7 +370,7 @@ function splash(){
   $("app").innerHTML=`<div class="splash"><div class="hero"><div class="logo">🍽️</div><h2>今天吃什么</h2><p>选菜 · 搭配 · 下单，一顿轻松搞定</p></div>
   <div class="sbox"><input id="qhome" type="search" placeholder="搜索菜库：菜名 / 主料 / 口味" oninput="homeSearch(this.value)" enterkeyhint="search"><button type="button" onclick="homeSearch($('qhome').value)">搜索</button></div>
   <div class="sres" id="sres" style="display:none"></div>
-  <button type="button" class="mod m1" style="width:100%;margin-bottom:12px;display:flex;align-items:center;gap:14px;padding:16px" onclick="tab(5)"><div class="mi" style="margin:0">📅</div><div style="text-align:left"><div class="mt">本周菜单</div><p class="md" style="margin:0">排一周 · 一键购物清单 · 做完记日记</p></div></button>
+  <button type="button" class="mod m1" style="width:100%;margin-bottom:12px;display:flex;align-items:center;gap:14px;padding:16px" onclick="try{tab(5)}catch(e){alert(e.message)}"><div class="mi" style="margin:0">📅</div><div style="text-align:left"><div class="mt">本周菜单</div><p class="md" style="margin:0">排一周 · 一键购物清单 · 做完记日记</p></div></button>
   <div class="mods"><button type="button" class="mod m1" onclick="tab(1)"><div class="mi">🎲</div><div class="mt">开盲盒</div><p class="md">随机抽一顿搭配好的饭</p></button><button type="button" class="mod m2" onclick="tab(2)"><div class="mi">📖</div><div class="mt">菜库</div><p class="md">已有 ${n} 道菜，随时可加</p></button><button type="button" class="mod m3" onclick="tab(3)"><div class="mi">📝</div><div class="mt">日记</div><p class="md">看看最近都吃了什么</p></button><button type="button" class="mod m4" onclick="tab(4)"><div class="mi">🛒</div><div class="mt">买菜</div><p class="md">${s?s+" 个平台，一键打开":"添加常用买菜入口"}</p></button></div></div>`;
 }
 function homeSearch(kw){
@@ -1005,13 +1007,13 @@ function parseYmd(s){const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1
 function ensureWeek(start){
   if(!WP||typeof WP!=="object")WP={start:"",days:{}};
   if(!WP.days)WP.days={};
-  if(!start){
-    start=WP.start&&WP.days?WP.start:ymd(mondayOf(Date.now()));
+  if(!start||!/^\d{4}-\d{2}-\d{2}$/.test(start)){
+    start=(WP.start&&/^\d{4}-\d{2}-\d{2}$/.test(WP.start))?WP.start:ymd(mondayOf(Date.now()));
   }
   WP.start=start;
   const base=parseYmd(start);
   for(let i=0;i<7;i++){
-    const d=new Date(base);d.setDate(base.getDate()+i);const k=ymd(d);
+    const d=new Date(base.getTime());d.setDate(base.getDate()+i);const k=ymd(d);
     if(!WP.days[k])WP.days[k]={dishes:[],done:false,note:""};
     if(!Array.isArray(WP.days[k].dishes))WP.days[k].dishes=[];
   }
@@ -1023,7 +1025,9 @@ function weekShift(delta){
 }
 function weekGotoThis(){WP.start=ymd(mondayOf(Date.now()));ensureWeek(WP.start);save();weekPlan();}
 function weekPlan(){
+  try{
   ensureWeek();
+  if(!WP||!WP.start){ensureWeek(ymd(mondayOf(Date.now())));}
   const base=parseYmd(WP.start);
   const end=new Date(base);end.setDate(base.getDate()+6);
   const today=ymd(Date.now());
@@ -1057,6 +1061,7 @@ function weekPlan(){
     </div>`;
   }).join("")}</div>
   <div class="tg" style="margin-top:12px">「盲盒填当天」会按 3 道菜搭配抽取；「一键排满」会尽量避免主料连续重复。</div>`;
+  }catch(err){console.error(err);$("app").innerHTML=`<div class="empty">菜单页出错：${(err&&err.message)||err}</div>`;if(typeof toast==="function")toast("菜单页加载失败");}
 }
 function weekDishSnap(d){return {id:d.id,n:d.n,m:d.m,c:d.c,t:d.t,z:d.z,e:d.e,r:d.r};}
 function weekAddDish(day){
