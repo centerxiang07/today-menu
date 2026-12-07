@@ -1,4 +1,4 @@
-const C="menu-v10";
+const C="menu-v11";
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"]).catch(()=>{})));
   self.skipWaiting();
