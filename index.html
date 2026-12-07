@@ -194,6 +194,24 @@ body.splash-on .tabs{display:none!important}
 .nuchart .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}
 .nuchart .leg i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
 
+
+.wk{display:grid;gap:10px}
+.wk-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.wk-nav b{font-family:var(--serif);font-size:18px}
+.wk-nav button{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px}
+.wday{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;border-left:5px solid var(--blue)}
+.wday.today{border-left-color:var(--gold)}
+.wday.done{border-left-color:var(--veg);opacity:.92}
+.wday .wh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.wday .wd{font-family:var(--serif);font-size:17px;font-weight:700}
+.wday .wm{font-size:12px;color:var(--mute)}
+.wday .chips2{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}
+.wday .chipd{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:99px;background:var(--blue2);font-size:13px}
+.wday .chipd button{font-size:12px;color:var(--mute);padding:0 2px}
+.wday .wa{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.wday .wa button{padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:12px}
+.wday .wa button.pri{background:var(--gold);color:var(--goldink);border-color:transparent;font-weight:600}
+
 </style></head><body>
 <div class="hd"><h1 onclick="tab(0)" style="cursor:pointer" title="回到首页">今天吃什么</h1><span style="display:flex;gap:8px;align-items:center"><button type="button" class="homebtn" onclick="tab(0)" title="首页">🏠</button><button type="button" class="thm" id="thm" onclick="toggleTheme()" title="切换日间/夜间">🌙</button></span></div>
 <p class="sub" id="sub"></p>
@@ -223,10 +241,15 @@ function toggleTheme(){
   else applyTheme("");
 }
 (function initTheme(){let t="";try{t=localStorage.getItem("eat-theme")||"";}catch(e){}applyTheme(t);})();
-const TAB_DEF=[{id:1,n:"开盲盒"},{id:2,n:"菜库"},{id:3,n:"日记"},{id:4,n:"买菜"}];
+const TAB_DEF=[{id:1,n:"开盲盒"},{id:5,n:"菜单"},{id:2,n:"菜库"},{id:3,n:"日记"},{id:4,n:"买菜"}];
 function loadTabs(){
   try{const r=JSON.parse(localStorage.getItem("eat-tabs")||"null");
-    if(Array.isArray(r)&&r.length){const ids=new Set(TAB_DEF.map(t=>t.id));return r.filter(x=>ids.has(x.id)).map(x=>({id:x.id,on:x.on!==false}));}
+    if(Array.isArray(r)&&r.length){
+      const ids=new Set(TAB_DEF.map(t=>t.id));
+      let arr=r.filter(x=>ids.has(x.id)).map(x=>({id:x.id,on:x.on!==false}));
+      TAB_DEF.forEach(t=>{if(!arr.some(x=>x.id===t.id))arr.splice(Math.min(1,arr.length),0,{id:t.id,on:true});});
+      return arr;
+    }
   }catch(e){}
   return TAB_DEF.map(t=>({id:t.id,on:true}));
 }
@@ -335,10 +358,9 @@ function tab(v){
   view=v;
   document.body.classList.toggle("splash-on",v===0);
   if(v===0){renderTabs();splash();return;}
-  // if target tab hidden, show it temporarily
   const conf=TABO.find(t=>t.id===v);if(conf&&!conf.on){conf.on=true;saveTabs();}
   renderTabs();
-  v==1?home():v==2?menu():v==3?diary():shop();
+  v==1?home():v==2?menu():v==3?diary():v==4?shop():v==5?weekPlan():shop();
 }
 function splash(){
   $("sub").textContent="";
@@ -346,6 +368,7 @@ function splash(){
   $("app").innerHTML=`<div class="splash"><div class="hero"><div class="logo">🍽️</div><h2>今天吃什么</h2><p>选菜 · 搭配 · 下单，一顿轻松搞定</p></div>
   <div class="sbox"><input id="qhome" type="search" placeholder="搜索菜库：菜名 / 主料 / 口味" oninput="homeSearch(this.value)" enterkeyhint="search"><button type="button" onclick="homeSearch($('qhome').value)">搜索</button></div>
   <div class="sres" id="sres" style="display:none"></div>
+  <button type="button" class="mod m1" style="width:100%;margin-bottom:12px;display:flex;align-items:center;gap:14px;padding:16px" onclick="tab(5)"><div class="mi" style="margin:0">📅</div><div style="text-align:left"><div class="mt">本周菜单</div><p class="md" style="margin:0">排一周 · 一键购物清单 · 做完记日记</p></div></button>
   <div class="mods"><button type="button" class="mod m1" onclick="tab(1)"><div class="mi">🎲</div><div class="mt">开盲盒</div><p class="md">随机抽一顿搭配好的饭</p></button><button type="button" class="mod m2" onclick="tab(2)"><div class="mi">📖</div><div class="mt">菜库</div><p class="md">已有 ${n} 道菜，随时可加</p></button><button type="button" class="mod m3" onclick="tab(3)"><div class="mi">📝</div><div class="mt">日记</div><p class="md">看看最近都吃了什么</p></button><button type="button" class="mod m4" onclick="tab(4)"><div class="mi">🛒</div><div class="mt">买菜</div><p class="md">${s?s+" 个平台，一键打开":"添加常用买菜入口"}</p></button></div></div>`;
 }
 function homeSearch(kw){
@@ -474,7 +497,7 @@ function normCat(x){
   if(/西餐|欧|美式|意式|法式|意面|披萨|牛排|沙拉|汉堡|西班牙|希腊/.test(s))return "西餐";
   return "其他";
 }
-function pack(){return {v:2,dishes:D,gone:META.gone,fam:META.fam,diary:DI,gdi:META.gdi,shops:SH};}
+function pack(){return {v:2,dishes:D,gone:META.gone,fam:META.fam,diary:DI,gdi:META.gdi,shops:SH,week:WP};}
 function merge(a,b){const m={},g={};[...a.dishes,...b.dishes].forEach(d=>{if(!m[d.id]||d.u>m[d.id].u)m[d.id]=d;});[...(a.gone||[]),...(b.gone||[])].forEach(x=>{if(!g[x.id]||x.u>g[x.id].u)g[x.id]=x;});return {v:1,dishes:Object.values(m).filter(d=>!g[d.id]||d.u>g[d.id].u),gone:Object.values(g),fam:a.fam||b.fam,diary:(()=>{const x=mergeDi(a.diary||[],b.diary||[],a.gdi,b.gdi);return x.list;})(),gdi:mergeDi([],[],a.gdi,b.gdi).gone,shops:mergeSh(a.shops||[],b.shops||[])};}
 function save(){kvSet(pack()).then(ok=>{if(!ok)toast("没能保存到这台设备,新加的内容关闭后会丢失。请先导出备份。")});if(Store.cloud&&META.fam)Store.cloud.save(META.fam,pack()).catch(()=>{});}
 function toast(m){let t=$("toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";document.body.appendChild(t);}t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",7000);}
@@ -872,6 +895,7 @@ async function exportDi(){
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
 }
 let SH=[],LST="";
+let WP={start:"",days:{}};
 function snap(x){return {f:x.f,e:x.e,i:x.i.slice(),s:x.s.slice(),v:x.v||""};}
 function backfill(){let n=0;DI.forEach(e=>e.d.forEach(x=>{if(!x.sn){const d=D.find(y=>y.n===x.n);if(d){x.sn=snap(d);n++;}}}));return n;}
 function dv(x){const c=D.find(y=>y.n===x.n),s=x.sn;if(!s&&!c)return null;const b=s||c;return {n:x.n,t:x.t,m:x.m,c:x.c,z:x.z,f:b.f,e:b.e,i:b.i,s:b.s,v:b.v||"",g:c&&c.g,th:c&&c.th};}
@@ -972,6 +996,171 @@ function linkTip(s){
   if(isMiniLink(u))return "微信小程序";
   return hostOf(u)||u.slice(0,36);
 }
+
+function mondayOf(ts){
+  const d=new Date(ts);const day=d.getDay();const diff=(day+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-diff);return d;
+}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function parseYmd(s){const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c);}
+function ensureWeek(start){
+  if(!WP||typeof WP!=="object")WP={start:"",days:{}};
+  if(!WP.days)WP.days={};
+  if(!start){
+    start=WP.start&&WP.days?WP.start:ymd(mondayOf(Date.now()));
+  }
+  WP.start=start;
+  const base=parseYmd(start);
+  for(let i=0;i<7;i++){
+    const d=new Date(base);d.setDate(base.getDate()+i);const k=ymd(d);
+    if(!WP.days[k])WP.days[k]={dishes:[],done:false,note:""};
+    if(!Array.isArray(WP.days[k].dishes))WP.days[k].dishes=[];
+  }
+  return WP;
+}
+function weekShift(delta){
+  ensureWeek();
+  const b=parseYmd(WP.start);b.setDate(b.getDate()+delta*7);WP.start=ymd(b);ensureWeek(WP.start);save();weekPlan();
+}
+function weekGotoThis(){WP.start=ymd(mondayOf(Date.now()));ensureWeek(WP.start);save();weekPlan();}
+function weekPlan(){
+  ensureWeek();
+  const base=parseYmd(WP.start);
+  const end=new Date(base);end.setDate(base.getDate()+6);
+  const today=ymd(Date.now());
+  const WD=["一","二","三","四","五","六","日"];
+  $("sub").textContent="排好一周，买一次菜，按天做";
+  const days=[];
+  for(let i=0;i<7;i++){
+    const d=new Date(base);d.setDate(base.getDate()+i);const k=ymd(d);
+    const cell=WP.days[k]||{dishes:[],done:false};
+    days.push({k,d,w:WD[i],cell});
+  }
+  $("app").innerHTML=`<div class="wk-nav"><button type="button" onclick="weekShift(-1)">‹ 上周</button><b>${base.getMonth()+1}/${base.getDate()} – ${end.getMonth()+1}/${end.getDate()}</b><button type="button" onclick="weekShift(1)">下周 ›</button></div>
+  <div style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap">
+    <button class="sum" style="margin:0" onclick="weekGotoThis()">回到本周</button>
+    <button class="sum" style="margin:0" onclick="weekAutoFill()">一键排满本周</button>
+    <button class="go" style="margin:0;padding:10px 14px;font-size:14px;letter-spacing:.05em" onclick="weekShopList()">本周购物清单</button>
+  </div>
+  <div class="wk">${days.map(({k,d,w,cell})=>{
+    const isToday=k===today;
+    const names=(cell.dishes||[]).map((x,i)=>`<span class="chipd">${q(x.n)}<button type="button" onclick="weekRemoveDish('${k}',${i})" title="移除">×</button></span>`).join("")||`<span class="tg">还没安排</span>`;
+    return `<div class="wday ${isToday?"today":""} ${cell.done?"done":""}">
+      <div class="wh"><div><div class="wd">周${w}${isToday?" · 今天":""}</div><div class="wm">${d.getMonth()+1}月${d.getDate()}日${cell.done?" · 已完成":""}</div></div>
+      <div class="tg">${(cell.dishes||[]).length} 道</div></div>
+      <div class="chips2">${names}</div>
+      <div class="wa">
+        <button type="button" onclick="weekAddDish('${k}')">＋ 加菜</button>
+        <button type="button" onclick="weekDrawDay('${k}')">盲盒填当天</button>
+        <button type="button" class="pri" onclick="weekConfirmDay('${k}')">${cell.done?"再记一次日记":"做完了，记日记"}</button>
+        <button type="button" onclick="weekToggleDone('${k}')">${cell.done?"标为未做":"仅标记完成"}</button>
+      </div>
+    </div>`;
+  }).join("")}</div>
+  <div class="tg" style="margin-top:12px">「盲盒填当天」会按 3 道菜搭配抽取；「一键排满」会尽量避免主料连续重复。</div>`;
+}
+function weekDishSnap(d){return {id:d.id,n:d.n,m:d.m,c:d.c,t:d.t,z:d.z,e:d.e,r:d.r};}
+function weekAddDish(day){
+  ensureWeek();
+  const q0="";
+  const list=D.slice().sort((a,b)=>a.n.localeCompare(b.n,"zh"));
+  sheet(`<button class="x" onclick="closeSheet()">×</button><h2>添加到这天</h2>
+    <input id="wsq" placeholder="搜索菜名" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:10px" oninput="weekFilterAdd(this.value)">
+    <div id="wslist" style="max-height:50vh;overflow:auto;display:grid;gap:6px"></div>`);
+  window._waddDay=day;
+  weekFilterAdd("");
+}
+function weekFilterAdd(kw){
+  const box=$("wslist");if(!box)return;
+  kw=(kw||"").trim().toLowerCase();
+  const hit=D.filter(d=>!kw||[d.n,d.z,d.f,d.r].join(" ").toLowerCase().includes(kw)).slice(0,40);
+  box.innerHTML=hit.map(d=>`<button type="button" class="srow" style="width:100%" onclick="weekPickDish('${d.id}')"><div class="em">${d.e||"🍽️"}</div><div style="text-align:left"><div class="nm">${q(d.n)}</div><div class="tg">${normCat(d.r)} · ${d.m} · ${d.c}</div></div></button>`).join("")||`<div class="empty">没有匹配的菜</div>`;
+}
+function weekPickDish(id){
+  const d=D.find(x=>x.id===id);if(!d||!window._waddDay)return;
+  ensureWeek();
+  const cell=WP.days[window._waddDay];
+  cell.dishes.push(weekDishSnap(d));cell.done=false;save();closeSheet();weekPlan();
+}
+function weekRemoveDish(day,i){
+  ensureWeek();const cell=WP.days[day];if(!cell)return;
+  cell.dishes.splice(i,1);save();weekPlan();
+}
+function weekDrawDay(day,n){
+  ensureWeek();n=n||3;
+  const plan=typeof draw==="function"?draw(n,[]):[];
+  // draw returns array of dish objects from D
+  let res=plan;
+  if(!res||!res.length){
+    // fallback simple random
+    const pool=D.slice();res=[];
+    for(let i=0;i<Math.min(n,pool.length);i++){
+      const j=Math.floor(Math.random()*pool.length);res.push(pool.splice(j,1)[0]);
+    }
+  }
+  WP.days[day].dishes=res.filter(Boolean).map(weekDishSnap);
+  WP.days[day].done=false;save();weekPlan();
+}
+function weekAutoFill(){
+  ensureWeek();
+  const keys=Object.keys(WP.days).filter(k=>k>=WP.start).sort().slice(0,7);
+  const usedZ=[];
+  keys.forEach(k=>{
+    let res=[];
+    if(typeof draw==="function"){
+      // try a few times to reduce main-ingredient streak
+      for(let t=0;t<5;t++){
+        const cand=(draw(3,[])||[]).filter(Boolean);
+        const zs=cand.map(d=>d.z);
+        if(!zs.some(z=>usedZ.slice(-2).includes(z))){res=cand;break;}
+        res=cand;
+      }
+    }
+    if(!res.length){
+      const pool=D.slice().sort(()=>Math.random()-0.5);
+      res=pool.slice(0,Math.min(3,pool.length));
+    }
+    WP.days[k].dishes=res.map(weekDishSnap);
+    WP.days[k].done=false;
+    res.forEach(d=>{if(d.z)usedZ.push(d.z);});
+  });
+  save();weekPlan();toast("已为本周排好菜单");
+}
+function weekToggleDone(day){
+  ensureWeek();WP.days[day].done=!WP.days[day].done;save();weekPlan();
+}
+function weekConfirmDay(day){
+  ensureWeek();
+  const cell=WP.days[day];
+  if(!cell||!cell.dishes||!cell.dishes.length){toast("这天还没有菜");return;}
+  const ts=parseYmd(day).getTime()+12*3600*1000;
+  DI.push({id:Math.random().toString(36).slice(2,10),t:ts,u:Date.now(),d:cell.dishes.map(x=>({n:x.n,m:x.m,c:x.c,t:x.t,z:x.z,sn:x.n})),note:cell.note||""});
+  cell.done=true;save();toast("已记入日记");weekPlan();
+}
+function weekShopList(){
+  ensureWeek();
+  const keys=Object.keys(WP.days).filter(k=>k>=WP.start).sort().slice(0,7);
+  const map={};
+  keys.forEach(k=>{
+    (WP.days[k].dishes||[]).forEach(x=>{
+      const full=D.find(d=>d.id===x.id)||D.find(d=>d.n===x.n);
+      const ings=full&&full.i?full.i:[x.z?x.z:x.n];
+      ings.forEach(line=>{
+        const s=line.indexOf(" ");const name=s<0?line:line.slice(0,s);const qty=s<0?"":line.slice(s+1);
+        if(!map[name])map[name]=[];
+        if(qty)map[name].push(qty);
+      });
+    });
+  });
+  const names=Object.keys(map);
+  if(!names.length){toast("本周还没有安排菜品");return;}
+  LST=names.map(n=>`${n}${map[n].filter(Boolean).length?" "+[...new Set(map[n])].join(" + "):""}`).join("\n");
+  sheet(`<button class="x" onclick="closeSheet()">×</button><h2>本周购物清单</h2>
+    <div class="tg" style="margin-bottom:8px">已合并 ${names.length} 种食材</div>
+    <ul>${names.map(n=>`<li>${q(n)}${map[n].filter(Boolean).length?" "+q([...new Set(map[n])].join(" + ")):""}</li>`).join("")}</ul>
+    <button class="sum" style="margin-top:12px" onclick="cpList(this)">复制清单</button>
+    ${SH.length?`<h3>去买菜</h3><div class="chips">${SH.map((s,i)=>`<button type="button" class="chipa" onclick="openShopLink(SH[${i}])">${q(s.n)} ›</button>`).join("")}</div>`:""}`);
+}
+
 function shop(){
   $("sub").textContent=SH.length?`共 ${SH.length} 个平台 · 左滑编辑 · 长按拖动排序`:"把常用的买菜平台 / 微信小程序放在这里";
   $("app").innerHTML=`<button class="sum" style="margin:0 0 12px" onclick="editShop(-1)">＋ 添加买菜平台</button>`+(SH.length?`<div class="list" id="shopList">${SH.map((s,i)=>`<div class="shc" data-i="${i}"><div class="shc-actions"><button type="button" data-edit="${i}">编辑</button></div><div class="shc-front" data-i="${i}"><div class="shc-main">${shopIconHtml(s)}<div style="min-width:0"><div class="nm">${q(s.n)}</div><div class="tg">${q(linkTip(s))}</div></div><span class="go2">打开 ›</span></div></div></div>`).join("")}</div>`:`<div class="empty">还没有添加。点上面的按钮,粘贴网页链接或微信小程序分享链接即可。</div>`);
@@ -1237,7 +1426,7 @@ function importBk(f){
 }
 function famSheet(){sheet(`<button class="x" onclick="closeSheet()">×</button><h2>家庭共享</h2><div class="tg">${Store.cloud?"云同步已开启":"云同步还未开通,目前每台手机的菜品各自保存。"}</div><div class="fm"><label>家庭口令(全家填同一个)<input id="f_fam" value="${q(META.fam)}" placeholder="一串只有家人知道的长口令"></label><button class="go" onclick="META.fam=$('f_fam').value.trim();save();closeSheet()">保存口令</button></div><div class="tg" style="margin-top:12px">口令先存在本机;开通云同步后,苹果和安卓手机输入同一口令就能共用同一份菜品。</div>`);}
 kvGet().then(v=>{const p=Array.isArray(v)?{dishes:v}:v;if(p&&p.dishes&&p.dishes.length){D=p.dishes;META.gone=p.gone||[];META.fam=p.fam||"";}
-  if(p&&p.diary)DI=p.diary;META.gdi=(p&&p.gdi)||[];if(p&&p.shops)SH=p.shops;D.forEach(ensure);backfill();renderTabs();tab(0);save();
-  if(Store.cloud&&META.fam)Store.cloud.load(META.fam).then(r=>{if(r&&r.dishes){const m=merge(pack(),r);D=m.dishes;META.gone=m.gone;DI=m.diary;META.gdi=m.gdi;SH=m.shops;backfill();save();if(view==2)menu();}}).catch(()=>{});});
+  if(p&&p.diary)DI=p.diary;META.gdi=(p&&p.gdi)||[];if(p&&p.shops)SH=p.shops;if(p&&p.week)WP=p.week;D.forEach(ensure);backfill();renderTabs();tab(0);save();
+  if(Store.cloud&&META.fam)Store.cloud.load(META.fam).then(r=>{if(r&&r.dishes){const m=merge(pack(),r);D=m.dishes;META.gone=m.gone;DI=m.diary;META.gdi=m.gdi;SH=m.shops;if(m.week)WP=m.week;backfill();save();if(view==2)menu();}}).catch(()=>{});});
 try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});}catch(e){}
 </script></body></html>
