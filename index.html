@@ -311,7 +311,7 @@ function bindTabReorder(){
   });
 }
 function editTabs(){
-  sheet(`<button class="x" onclick="closeSheet()">×</button><h2>自定义底部导航</h2><div class="tg" style="margin-bottom:14px;line-height:1.5">打开/关闭入口，用 ▲▼ 调整顺序，也可按住右侧大按钮拖动。</div><div id="tabEditList"></div><button class="go" style="margin-top:16px;padding:16px;font-size:17px" onclick="closeSheet();renderTabs()">完成</button>`);
+  sheet(`<button class="x" onclick="closeSheet()">×</button><h2>自定义底部导航</h2><div class="tg" style="margin-bottom:14px;line-height:1.5">只显示已勾选的入口（建议保留 3 个左右）。用 ▲▼ 或右侧拖动调整顺序。从首页仍可进入未勾选的功能。</div><div id="tabEditList"></div><button class="go" style="margin-top:16px;padding:16px;font-size:17px" onclick="closeSheet();renderTabs()">完成</button>`);
   const box=$("tabEditList");
   const paint=()=>{
     box.innerHTML=TABO.map((t,i)=>`<div class="rowt" data-i="${i}"><label><input type="checkbox" ${t.on?"checked":""} onchange="TABO[${i}].on=this.checked;saveTabs()"><span style="font-size:18px;font-weight:600">${tabName(t.id)}</span></label><div class="mov"><button type="button" onclick="moveTab(${i},-1)">▲</button><button type="button" onclick="moveTab(${i},1)">▼</button></div><span class="hm" data-drag="${i}">≡</span></div>`).join("");
@@ -615,21 +615,53 @@ function lock(i){if(busy)return;bx.locks[i]=!bx.locks[i];$("lk"+i).textContent=b
 function menu(){
   $("sub").textContent=`共 ${D.length} 道菜`;
   if(typeof filtR==="undefined")window.filtR="全部";
+  if(typeof msel==="undefined")window.msel=false;
+  if(!window.mselSet)window.mselSet=new Set();
   const R=["全部",...CATS];
   const F=["全部","荤","素","凉","热","汤"];
   const okR=d=>filtR==="全部"||normCat(d.r)===filtR;
   const ok=d=>okR(d)&&(filt==="全部"||(filt==="荤"&&d.t==="菜"&&d.m!=="素")||(filt==="素"&&d.t==="菜"&&d.m!=="荤")||(filt==="凉"&&d.c==="凉")||(filt==="热"&&d.c==="热")||(filt==="汤"&&d.t==="汤"));
   const list=D.filter(ok);
   const cnt=c=>D.filter(d=>c==="全部"?true:normCat(d.r)===c).length;
-  $("app").innerHTML=`<button class="sum" style="margin:0 0 12px" onclick="editDish(-1)">＋ 添加菜品</button><button class="sum" style="margin:-4px 0 12px" onclick="impSheet()">导入表格(Excel)</button>
+  const idxs=list.map(d=>D.indexOf(d));
+  $("app").innerHTML=`<button class="sum" style="margin:0 0 8px" onclick="editDish(-1)">＋ 添加菜品</button><button class="sum" style="margin:0 0 8px" onclick="impSheet()">导入表格(Excel)</button>
+  <button class="sum" style="margin:0 0 12px" onclick="toggleMsel()">${msel?"完成多选":"多选分类"}</button>
   <div class="tg" style="margin:0 0 6px">菜系</div>
   <div class="chips">${R.map(f=>`<button class="${f===filtR?"on":""}" onclick="filtR='${f}';menu()">${f}${f==="全部"?"":" "+cnt(f)}</button>`).join("")}</div>
   <div class="tg" style="margin:10px 0 6px">类型</div>
   <div class="chips">${F.map(f=>`<button class="${f===filt?"on":""}" onclick="filt='${f}';menu()">${f}</button>`).join("")}</div>
-  <div class="tg" style="margin:8px 0">${filtR==="全部"?"全部":filtR} · 显示 ${list.length} 道</div>
-  <div class="list">${list.map(d=>`<div class="row ${kind(d)}"><div class="body" onclick="openDish(${D.indexOf(d)})"><div class="em">${emo(d)}</div><div><div class="nm">${d.n}</div><div class="tg">${normCat(d.r)} · ${d.t==="汤"?"汤":d.m} · ${d.c} · ${d.f} · ${d.z}</div></div></div></div>`).join("")}</div>
+  <div class="tg" style="margin:8px 0">${filtR==="全部"?"全部":filtR} · 显示 ${list.length} 道${msel?" · 已选 "+mselSet.size:""}</div>
+  <div class="list">${list.map((d,li)=>{
+    const di=D.indexOf(d);
+    const checked=mselSet.has(di);
+    return `<div class="row ${kind(d)} ${checked?"sel":""}">${msel?`<input class="ck" type="checkbox" ${checked?"checked":""} onclick="event.stopPropagation();toggleMselItem(${di})">`:""}<div class="body" onclick="${msel?`toggleMselItem(${di})`:`openDish(${di})`}"><div class="em">${emo(d)}</div><div><div class="nm">${d.n}</div><div class="tg">${normCat(d.r)} · ${d.t==="汤"?"汤":d.m} · ${d.c} · ${d.f} · ${d.z}</div></div></div></div>`;
+  }).join("")}</div>
+  ${msel?`<div class="msel-bar"><span class="tg">已选 ${mselSet.size}</span>
+    <button class="sum" style="margin:0" onclick="mselAll(true)">全选当前</button>
+    <button class="sum" style="margin:0" onclick="mselAll(false)">清空</button>
+    <select id="msel_cat">${CATS.map(c=>`<option value="${c}">${c}</option>`).join("")}</select>
+    <button class="go" style="margin:0;padding:10px 14px;font-size:14px" onclick="mselApplyCat()">一键分类</button>
+  </div>`:""}
   <div class="line" style="margin-top:18px;gap:8px"><button class="sum" style="margin:0" onclick="exportBk()">导出备份</button><button class="sum" style="margin:0" onclick="$('imp').click()">导入备份</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="importBk(this.files[0])"></div><button class="sum" style="margin-top:10px" onclick="exportBk(true)">导出备份(含日记照片)</button><button class="sum" style="margin-top:10px" onclick="famSheet()">家庭共享设置</button>`;
 }
+function toggleMsel(){msel=!msel;if(!msel)mselSet=new Set();menu();}
+function toggleMselItem(di){if(mselSet.has(di))mselSet.delete(di);else mselSet.add(di);menu();}
+function mselAll(on){
+  if(typeof filtR==="undefined")filtR="全部";
+  const okR=d=>filtR==="全部"||normCat(d.r)===filtR;
+  const ok=d=>okR(d)&&(filt==="全部"||(filt==="荤"&&d.t==="菜"&&d.m!=="素")||(filt==="素"&&d.t==="菜"&&d.m!=="荤")||(filt==="凉"&&d.c==="凉")||(filt==="热"&&d.c==="热")||(filt==="汤"&&d.t==="汤"));
+  const list=D.filter(ok);
+  if(on)list.forEach(d=>mselSet.add(D.indexOf(d)));else mselSet=new Set();
+  menu();
+}
+function mselApplyCat(){
+  const cat=$("msel_cat")?$("msel_cat").value:"";
+  if(!cat||!mselSet.size){toast("请先选择菜品和分类");return;}
+  let n=0;
+  mselSet.forEach(di=>{if(D[di]){D[di].r=normCat(cat);D[di].u=Date.now();n++;}});
+  save();mselSet=new Set();msel=false;menu();toast(`已将 ${n} 道菜设为「${cat}」`);
+}
+
 function detail(i){if(busy)return;openDish(D.indexOf(bx.res[i]));}
 function openDish(k){
   const d=D[k];
