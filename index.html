@@ -342,14 +342,43 @@ body.splash-on{padding-bottom:28px}
 .pgbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;padding:10px 14px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .pgbar button{padding:8px 12px;border-radius:10px;font-size:13px;color:var(--gold);font-weight:700}
 .pgin{max-width:560px;margin:0 auto;padding:8px 16px 40px}
-.pgd{font-family:var(--serif);font-size:30px;font-weight:700}
-.pgt{color:var(--mute);font-size:13px;margin:4px 0 14px}
+.pgd{font-family:var(--serif);font-size:28px;font-weight:700;letter-spacing:.025em;line-height:1.35}
+.pgt{color:var(--mute);font-size:12px;letter-spacing:.025em;margin:4px 0 14px}
 .ph{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--bg2);display:grid;place-items:center}
 .ph img{width:100%;height:100%;object-fit:cover}
 .dc{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid var(--line);border-left:4px solid var(--mix)}
 .dc.meat{border-left-color:var(--meat)}.dc.veg{border-left-color:var(--veg)}
-.dc .dn{font-family:var(--serif);font-size:17px;font-weight:700}
-.nuchart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px}
+.dc .dn{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.025em;line-height:1.45}
+.nuchart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px} 
+.gbig-track{height:100%;display:flex;transition:transform .28s var(--ease);will-change:transform}
+.gbig-slide{height:100%;flex:0 0 100%;min-width:0;display:grid;place-items:center;position:relative;background:var(--bg2);cursor:zoom-in}
+.gbig-slide img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.gbig-slide .gbig-fallback{position:absolute;inset:auto 12px 12px;padding:8px 10px;border-radius:9px;background:rgba(0,0,0,.58);color:#fff;font-size:12px;text-align:center;pointer-events:none}
+.gbig-slide img{max-width:100%;}
+.gbig-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.gbig-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 1px 4px #0005}
+.gbig-dots i.on{width:18px;border-radius:8px;background:#fff}
+.nu .nrow{align-items:center}
+.nu .nbig{display:grid;gap:5px}
+.nu .nbig>div:first-child b{font-family:var(--serif);font-size:29px;letter-spacing:-.02em}
+.nu .np{font-size:12px;color:var(--mute)}
+.ppl-control{display:inline-flex;align-items:center;gap:9px;margin-top:4px;padding:5px 7px;border-radius:999px;background:var(--bg2);width:max-content;color:var(--mute);font-size:12px}
+.ppl-control button{width:27px;height:27px;border-radius:50%;background:var(--card);border:1px solid var(--line2);font-size:16px;line-height:1;color:var(--ink2);box-shadow:var(--shadow-sm)}
+.ppl-control b{font-size:12px;color:var(--ink);min-width:34px;text-align:center}
+.nutrition-bars{display:grid;gap:9px;margin:14px 0 4px}
+.macro-row{display:grid;grid-template-columns:64px 42px 1fr;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.macro-row>span{display:flex;align-items:center;gap:5px}
+.macro-row>span i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.macro-row>b{font-size:12px;color:var(--ink2);text-align:right}
+.macro-track{height:7px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.macro-track i{display:block;height:100%;border-radius:99px;min-width:2px}
+.nu-note{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--mute);line-height:1.6}
+.nu-note summary{cursor:pointer;list-style:none;font-weight:600}
+.nu-note summary::-webkit-details-marker{display:none}
+.nu-note summary:after{content:"查看";float:right;color:var(--blue)}
+.nu-note[open] summary:after{content:"收起"}
+.nu-note>div{padding-top:7px}
+
 .gal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
 .gbig{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--bg2)}
 .gthumbs{display:flex;gap:10px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
@@ -1236,7 +1265,41 @@ function diary(){
   $("app").innerHTML=`<div class="diary-export-actions"><button class="diary-export-primary" onclick="exSheet()"><span>⇧</span><span><b>导出日记</b><small>图片 · PDF · Word</small></span></button><button class="diary-export-csv" onclick="exportDi()"><span>▦</span><span><b>导出 CSV 表格</b><small>适合 Excel 整理与统计</small></span></button></div>`+(es.length?Object.keys(g).map(k=>`<h3 style="margin:16px 0 8px;font-family:var(--serif)">${k} 周${"日一二三四五六"[new Date(g[k][0].t).getDay()]}</h3>`+g[k].map(e=>`<div class="row" style="display:block;padding:12px;cursor:pointer" onclick="openDi('${e.id}')"><div class="tg" style="margin:0 0 8px">${ft(e.t)} · ${e.d.length} 道 · 点开看详情<button style="float:right;font-size:12px;color:var(--meat)" onclick="event.stopPropagation();delDi('${e.id}',this)">删除</button></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px">${e.mp?`<div class="em" style="width:44px;height:44px;outline:2px solid var(--gold)"><img data-k="${e.id}:m" data-f="th" alt=""></div>`:""}${e.d.map((x,i)=>{const d=dv(x);return `<div class="em" style="width:44px;height:44px;font-size:24px">${x.p?`<img data-k="${e.id}:${i}" data-f="th" alt="">`:d?emo(d):"🍽️"}</div>`}).join("")}</div><div style="line-height:1.7">${e.d.map(x=>x.n).join("、")}</div></div>`).join("")).join(""):'<div class="empty">还没有记录。开盲盒后点“确定这顿”,就会记在这里。</div>');
   hydrate($("app"));
 }
-function hydrate(root){root.querySelectorAll("img[data-k]").forEach(async el=>{const r=await phGet(el.dataset.k);if(r)el.src=r[el.dataset.f||"g"];});}
+async function phGetCompat(key){
+  let r=await phGet(key);
+  // 兼容早期版本中第 1 张合照使用 m / m0 两种键名的情况
+  if(!r&&/:m$/.test(key))r=await phGet(key+"0");
+  if(!r&&/:m0$/.test(key))r=await phGet(key.slice(0,-1));
+  return r;
+}
+function phSrc(r,want="g"){
+  if(typeof r==="string")return r;
+  if(!r||typeof r!=="object")return "";
+  return r[want]||r.g||r.th||r.src||r.dataUrl||r.dataURL||"";
+}
+function hydrate(root){
+  root.querySelectorAll("img[data-k]").forEach(async el=>{
+    const r=await phGetCompat(el.dataset.k);
+    const want=el.dataset.f||"g";
+    const src=phSrc(r,want);
+    if(!src){
+      const slide=el.closest(".gbig-slide");
+      if(slide&&!slide.querySelector(".gbig-fallback"))slide.insertAdjacentHTML("beforeend",'<span class="gbig-fallback">照片暂时无法读取，可重新添加这张合照</span>');
+      return;
+    }
+    el.onerror=()=>{
+      const alt=phSrc(r,want==="th"?"g":"th");
+      if(alt&&el.src!==alt){el.onerror=null;el.src=alt;}
+      else{
+        el.style.visibility="hidden";
+        const slide=el.closest(".gbig-slide");
+        if(slide&&!slide.querySelector(".gbig-fallback"))slide.insertAdjacentHTML("beforeend",'<span class="gbig-fallback">照片暂时无法读取，可重新添加这张合照</span>');
+      }
+    };
+    el.src=src;
+    el.style.visibility="visible";
+  });
+}
 function phTx(m){return idb().then(d=>d.transaction("ph",m).objectStore("ph"));}
 async function phPut(k,v){try{const s=await phTx("readwrite");return await new Promise(ok=>{const q=s.put(v,k);q.onsuccess=()=>ok(true);q.onerror=()=>ok(false);s.transaction.onabort=()=>ok(false);});}catch(e){return false}}
 async function phGet(k){try{const s=await phTx("readonly");return await new Promise(ok=>{const q=s.get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null);});}catch(e){return null}}
@@ -1372,7 +1435,7 @@ function _openDiUnsafe(id){
   existKeys.forEach(k=>{if(!seen.has(k)){seen.add(k);gKeys.push(k);}});
 
   const groupSlides=gKeys.length
-    ? gKeys.map(k=>`<div class="gbig-slide"><img data-k="${e.id}:${k}" alt=""></div>`).join("")
+    ? gKeys.map(k=>`<div class="gbig-slide" role="button" tabindex="0" onclick="openGroupPic('${e.id}','${k}')"><img data-k="${e.id}:${k}" alt="日记合照"></div>`).join("")
     : `<div class="gbig-slide"><span class="gbig-empty">这顿还没有合照 · 点下方添加</span></div>`;
   const dots=gKeys.length>1?`<div class="gbig-dots">${gKeys.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div>`:"";
   const addGroupBtns=[0,1,2].map(s=>{
@@ -1449,10 +1512,23 @@ function bindGroupSwipe(n){
   track.style.width=(n*100)+"%";
   [...track.children].forEach(c=>{c.style.minWidth=(100/n)+"%";c.style.flex=`0 0 ${100/n}%`;});
   track.style.display="flex";
-  box.addEventListener("pointerdown",e=>{active=true;sx=e.clientX;dx=0;try{box.setPointerCapture(e.pointerId);}catch(err){}});
-  box.addEventListener("pointermove",e=>{if(!active)return;dx=e.clientX-sx;track.style.transition="none";track.style.transform=`translateX(calc(-${idx*(100/n)}% + ${dx}px))`;});
+  box.addEventListener("pointerdown",e=>{active=true;sx=e.clientX;dx=0;});
+  box.addEventListener("pointermove",e=>{if(!active)return;dx=e.clientX-sx;if(Math.abs(dx)>8&&!box.hasPointerCapture(e.pointerId)){try{box.setPointerCapture(e.pointerId);}catch(err){}}track.style.transition="none";track.style.transform=`translateX(calc(-${idx*(100/n)}% + ${dx}px))`;});
   const end=()=>{if(!active)return;active=false;track.style.transition="";if(dx<-40)go(idx+1);else if(dx>40)go(idx-1);else go(idx);dx=0;};
   box.addEventListener("pointerup",end);box.addEventListener("pointercancel",end);
+}
+async function openGroupPic(eid,key){
+  const r=await phGetCompat(eid+":"+key);
+  const src=phSrc(r,"g")||phSrc(r,"th");
+  if(!src){toast("这张合照暂时无法读取，请重新添加");return;}
+  let lb=$("lightbox");if(!lb){lb=document.createElement("div");lb.id="lightbox";lb.className="lightbox";document.body.appendChild(lb);}
+  lb.innerHTML="";
+  const close=document.createElement("button");close.className="x";close.type="button";close.setAttribute("aria-label","关闭大图");close.textContent="×";close.onclick=()=>{lb.style.display="none";};
+  const img=document.createElement("img");img.alt="日记合照大图";img.src=src;img.style.maxWidth="100%";img.style.maxHeight="86vh";img.style.objectFit="contain";
+  img.onerror=()=>{img.remove();toast("照片文件无法解码，请重新添加这张合照");};
+  const meta=document.createElement("div");meta.className="meta";meta.textContent="日记合照 · 点击空白处关闭";
+  lb.append(close,img,meta);lb.style.display="flex";
+  lb.onclick=ev=>{if(ev.target===lb)lb.style.display="none";};
 }
 async function openDishPic(eid,i){
   const e=DI.find(x=>x.id===eid);if(!e)return;const x=e.d[i];if(!x)return;const d=dv(x);
@@ -2032,11 +2108,14 @@ function nuCard(e){
   const pc=v=>Math.round(v/s*100)+"%",B="var(--blue)",G="var(--gold)",V="var(--veg)";
   return `<div class="dc nu"><div class="dn" style="margin:2px 0 12px">营养估算 <span class="tg">按食谱用量</span></div>
   <div class="nrow"><svg viewBox="0 0 120 120" width="116" height="116"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="15" opacity=".5"/>${seg(ep,B)}${seg(ef,G)}${seg(ec,V)}<text x="60" y="57" text-anchor="middle" font-size="9" fill="currentColor">热量来源</text><text x="60" y="70" text-anchor="middle" font-size="9" fill="currentColor">占比</text></svg>
-  <div class="nbig"><div><b>${Math.round(T.kc)}</b> <span>kcal 合计</span></div><div class="np">每人约 <b>${Math.round(T.kc/ppl)}</b> kcal</div><div class="pp">按<button onclick="setPpl(-1)">−</button>${ppl} 人吃<button onclick="setPpl(1)">＋</button></div></div></div>
-  <div class="nlg"><span><i style="background:${B}"></i>蛋白质 ${Math.round(T.p)}g · ${pc(ep)}</span><span><i style="background:${G}"></i>脂肪 ${Math.round(T.f)}g · ${pc(ef)}</span><span><i style="background:${V}"></i>碳水 ${Math.round(T.c)}g · ${pc(ec)}</span></div>
-  <div class="nlg" style="margin-top:0">每人:蛋白质 ${Math.round(T.p/ppl)}g · 脂肪 ${Math.round(T.f/ppl)}g · 碳水 ${Math.round(T.c/ppl)}g</div>
+  <div class="nbig"><div><b>${Math.round(T.kc)}</b> <span>kcal 合计</span></div><div class="np">每人约 <b>${Math.round(T.kc/ppl)}</b> kcal</div><div class="pp ppl-control"><span>分量</span><button aria-label="减少人数" onclick="setPpl(-1)">−</button><b>${ppl} 人</b><button aria-label="增加人数" onclick="setPpl(1)">＋</button></div></div></div>
+  <div class="nlg nutrition-bars">
+    <div class="macro-row"><span><i style="background:${B}"></i>蛋白质</span><b>${Math.round(T.p/ppl)}g</b><div class="macro-track"><i style="width:${pc(ep)};background:${B}"></i></div></div>
+    <div class="macro-row"><span><i style="background:${G}"></i>脂肪</span><b>${Math.round(T.f/ppl)}g</b><div class="macro-track"><i style="width:${pc(ef)};background:${G}"></i></div></div>
+    <div class="macro-row"><span><i style="background:${V}"></i>碳水</span><b>${Math.round(T.c/ppl)}g</b><div class="macro-track"><i style="width:${pc(ec)};background:${V}"></i></div></div>
+  </div>
   ${L.map(x=>x.ok&&x.kc?`<div class="nb"><div class="nn"><span>${q(x.n)}</span><span>${Math.round(x.kc)} kcal</span></div><div class="ntr"><div class="nt" style="width:${Math.max(8,x.kc/mx*100).toFixed(0)}%"><i style="flex:${Math.max(x.p*4,.01)};background:${B}"></i><i style="flex:${Math.max(x.f*9,.01)};background:${G}"></i><i style="flex:${Math.max(x.c*4,.01)};background:${V}"></i></div></div></div>`:`<div class="nb"><div class="nn"><span>${q(x.n)}</span><span>无数据</span></div></div>`).join("")}
-  <div class="tg" style="margin-top:12px;line-height:1.6">估算值:按食谱里的用量,用程序内置的常见食材表计算,没有计入烹饪吸油和损耗。每人数值是合计除以“几人吃”,默认 2 人,可点 − ＋ 调整。${miss.size?`以下食材没找到数据,未计入:${[...miss].slice(0,12).join("、")}。`:""}</div></div>`;
+  <details class="nu-note"><summary>估算说明${miss.size?` · ${miss.size} 种食材未计入`:""}</summary><div>按菜谱用量及内置常见食材数据估算，未计入烹饪吸油和损耗。${miss.size?`未匹配食材：${[...miss].slice(0,12).join("、")}${miss.size>12?"等":""}。`:""}</div></details></div>`;
 }
 function proc(f){return new Promise(res=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const mk=(w,h,q)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),r=Math.max(w/im.width,h/im.height),sw=im.width*r,sh=im.height*r;x.drawImage(im,(w-sw)/2,(h-sh)/2,sw,sh);return c.toDataURL("image/jpeg",q);};const o={g:mk(1200,900,.82),th:mk(480,360,.75)};URL.revokeObjectURL(u);res(o);};im.onerror=()=>res(null);im.src=u;});}
 function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();try{const bin=atob($("xsrc").textContent.trim()),u=Uint8Array.from(bin,c=>c.charCodeAt(0)),s=document.createElement("script");s.textContent=new TextDecoder().decode(u);document.head.appendChild(s);window.XLSX?ok():no(new Error("load"));}catch(e){no(new Error("load"));}});}
