@@ -381,6 +381,42 @@ input,textarea,select{font-size:16px!important}
 .ft .meta .nm{font-size:14px;font-family:var(--serif);font-weight:700}
 .fc .act{margin-top:6px}
 
+
+/* V1.1 usability polish */
+.paste-import{background:linear-gradient(135deg,#f3f6fb,#fffaf1);border:1px solid rgba(42,74,138,.13);border-radius:16px;padding:14px;margin:2px 0 16px}
+.paste-import-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:9px;color:var(--blue);font-weight:700}
+.paste-import-head small,.paste-hint{font-size:12px;color:var(--mute);font-weight:400}
+.paste-import textarea{width:100%;min-height:92px;resize:vertical;border:1px solid var(--line2);border-radius:11px;padding:11px;background:#fff;color:var(--ink);font:inherit;line-height:1.6}
+.paste-parse{width:100%;margin-top:8px;padding:11px;border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight:700}
+.paste-hint{margin-top:8px;line-height:1.5}
+.dish-video-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.dish-video-actions a,.dish-video-actions button{min-height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;font-weight:600;font-size:14px;text-decoration:none}
+.dish-video-open{background:var(--blue);color:#fff!important;border:1px solid var(--blue)}
+.dish-video-copy{background:var(--blue2);color:var(--blue);border:1px solid rgba(42,74,138,.12)}
+.dish-video-actions span:first-child{font-size:17px}
+.diary-export-actions{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;margin:0 0 14px}
+.diary-export-actions button{min-height:66px;border:0;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 12px;text-align:left}
+.diary-export-actions button>span:first-child{font-size:23px}
+.diary-export-actions b,.diary-export-actions small{display:block}
+.diary-export-actions b{font-size:14px}
+.diary-export-actions small{font-size:11px;opacity:.78;margin-top:3px}
+.diary-export-primary{background:var(--blue);color:#fff}
+.diary-export-csv{background:var(--gold3);color:var(--goldink);border:1px solid rgba(196,162,101,.22)!important}
+.shop-hero{display:flex;justify-content:space-between;align-items:center;padding:22px 20px;margin:2px 0 14px;border-radius:20px;background:linear-gradient(125deg,#253f70,#496a9c);color:#fff;box-shadow:0 8px 22px rgba(42,74,138,.14)}
+.shop-hero h2{margin:5px 0 4px;font-size:25px;color:#fff}
+.shop-hero p{margin:0;color:rgba(255,255,255,.78);font-size:13px}
+.shop-kicker{font-size:9px;letter-spacing:.16em;color:#e7d5aa;font-weight:700}
+.shop-hero-icon{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.13);display:grid;place-items:center;font-size:29px}
+.shop-add-wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 14px}
+.shop-add-wrap>span{font-size:11px;color:var(--mute)}
+.shop-add{border:0;border-radius:12px;background:var(--gold3);color:var(--goldink);padding:11px 15px;font-weight:700}
+.shop-add span{font-size:18px;vertical-align:-1px;margin-right:4px}
+.shc{border-radius:16px!important;overflow:hidden;margin-bottom:10px;box-shadow:0 3px 14px rgba(42,34,24,.055);border:1px solid var(--line)}
+.shc-front{background:var(--card);min-height:76px}
+.shc-main{padding:13px 14px}
+.shc .go2{font-weight:700;color:var(--blue)}
+@media(max-width:380px){.diary-export-actions{grid-template-columns:1fr}.shop-add-wrap{align-items:flex-start;flex-direction:column}.dish-video-actions{gap:7px}.dish-video-actions a,.dish-video-actions button{font-size:12px}}
+
 </style></head><body>
 <div class="hd"><h1 onclick="tab(0)" style="cursor:pointer" title="回到首页">今天吃什么</h1><span style="display:flex;gap:8px;align-items:center"><button type="button" class="homebtn" onclick="tab(0)" title="首页">🏠</button><button type="button" class="thm" id="thm" onclick="toggleTheme()" title="切换日间/夜间">🌙</button></span></div>
 <p class="sub" id="sub"></p>
@@ -1070,7 +1106,15 @@ function openDish(k){
   const d=D[k];
   sheet(`<button class="x" onclick="closeSheet()">×</button>${d.g?`<img src="${d.g}" alt="" style="width:100%;border-radius:12px;margin:8px 0 12px;display:block">`:""}<h2>${d.g?"":d.e+" "}${d.n}</h2><div class="tg">${normCat(d.r)} · ${d.t==="汤"?"汤":d.m} · ${d.c} · ${d.f} · 主料 ${d.z}</div>
   <h3>食材</h3><ul>${d.i.map(x=>`<li>${x}</li>`).join("")}</ul><h3>做法</h3><ol>${d.s.map(x=>`<li>${x}</li>`).join("")}</ol>
-  ${d.v?`<a class="vid" href="${q(d.v)}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;color:var(--blue);font-weight:600">▶ 打开视频</a><button class="vid" style="width:100%;margin-top:8px" onclick="navigator.clipboard.writeText('${d.v}');this.textContent='已复制'">复制链接</button>`:`<div class="tg" style="margin-top:14px">还没有添加视频链接</div>`}<button class="sum" style="margin-top:16px" onclick="editDish(${k})">编辑这道菜</button>`);
+  ${d.v?`<div class="dish-video-actions"><a class="dish-video-open" href="${q(d.v)}" target="_blank" rel="noopener"><span>▶</span><span>打开教学视频</span></a><button type="button" class="dish-video-copy" onclick="copyDishVideo(${k},this)"><span>▣</span><span>复制视频链接</span></button></div>`:`<div class="tg" style="margin-top:14px">还没有添加视频链接</div>`}<button class="sum" style="margin-top:16px" onclick="editDish(${k})">编辑这道菜</button>`);
+}
+async function copyDishVideo(k,b){
+  const d=D[k];if(!d||!d.v)return;
+  try{
+    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(d.v);
+    else{const t=document.createElement("textarea");t.value=d.v;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();if(!ok)throw new Error("copy failed");}
+    const old=b.innerHTML;b.innerHTML="<span>✓</span><span>已复制链接</span>";setTimeout(()=>{if(b.isConnected)b.innerHTML=old;},1800);
+  }catch(e){toast("复制失败，请长按链接手动复制");}
 }
 function summary(){
   if(busy)return;
@@ -1090,13 +1134,14 @@ const META={v:1,gone:[],gdi:[],fam:""};
 // 【云端预留接口】以后接入云服务时,只需给 Store.cloud 赋值:{load:async(口令)=>数据或null, save:async(口令,数据)=>{}},苹果和安卓访问同一份。
 const Store={cloud:null};
 function ensure(d){if(!d.id)d.id=Math.random().toString(36).slice(2,10);if(!d.u)d.u=Date.now();d.r=normCat(d.r);return d;}
-const CATS=["中国菜","日韩料理","东南亚风味","西餐","其他"];
+const CATS=["中餐","日韩料理","东南亚风味","西餐","其他"];
 function normCat(x){
   const s=String(x==null?"":x).trim();
   if(!s)return "其他";
   if(CATS.includes(s))return s;
+  if(s==="中国菜")return "中餐";
   const t=s.toLowerCase();
-  if(/中国|中餐|川|粤|湘|鲁|苏|浙|闽|徽|京|沪|家常|火锅|烧烤|东北|西北|云贵|江浙|本帮|淮扬|客家/.test(s))return "中国菜";
+  if(/中国|中餐|川|粤|湘|鲁|苏|浙|闽|徽|京|沪|家常|火锅|烧烤|东北|西北|云贵|江浙|本帮|淮扬|客家/.test(s))return "中餐";
   if(/日韩|日本|韩国|日料|韩餐|寿司|刺身|拉面|居酒屋|韩式|日式/.test(s))return "日韩料理";
   if(/东南亚|泰国|泰式|越南|马来|新加坡|印尼|咖喱|冬阴|越南粉/.test(s))return "东南亚风味";
   if(/西餐|欧|美式|意式|法式|意面|披萨|牛排|沙拉|汉堡|西班牙|希腊/.test(s))return "西餐";
@@ -1131,7 +1176,7 @@ let DI=[];
 const SLOTS={1:["荤热"],2:["荤热","素热"],3:["荤热","素热","汤凉"],4:["荤热","素热","凉","汤荤"],5:["荤热","荤热","素热","凉","汤"],6:["荤热","荤热","素热","素热","凉","汤"]};
 function slotsFor(n){
   n=Math.min(20,Math.max(1,n|0));
-  if(Object.prototype.hasOwnProperty.call(SLOTS,n))return slotsFor(n);
+  if(Object.prototype.hasOwnProperty.call(SLOTS,n))return SLOTS[n].slice();
   const base=["荤热","素热","凉","汤","荤热","素热"];
   const out=[];
   for(let i=0;i<n;i++)out.push(base[i%base.length]);
@@ -1140,7 +1185,7 @@ function slotsFor(n){
 
 const SP={荤热:d=>d.t==="菜"&&d.m!=="素"&&d.c==="热",素热:d=>d.t==="菜"&&d.m!=="荤"&&d.c==="热",凉:d=>d.t==="菜"&&d.c==="凉",汤:d=>d.t==="汤",荤:d=>d.t==="菜"&&d.m!=="素",素:d=>d.t==="菜"&&d.m!=="荤"};
 const FALL={荤热:["荤"],素热:["素"],凉:["素热"],汤:["凉","素热"]};
-function hist(){const L={},Z={};DI.forEach(e=>e.d.forEach(x=>{if(!(L[x.n]>=e.t))L[x.n]=e.t;if(x.z&&!(Z[x.z]>=e.t))Z[x.z]=e.t;}));return{L,Z};}
+function hist(){const L={},Z={};(Array.isArray(DI)?DI:[]).forEach(e=>{if(!e||!Array.isArray(e.d))return;e.d.forEach(x=>{if(!x)return;if(!(L[x.n]>=e.t))L[x.n]=e.t;if(x.z&&!(Z[x.z]>=e.t))Z[x.z]=e.t;});});return{L,Z};}
 function wt(d,k,u,H,now){
   let w;const t=H.L[d.n];
   if(t==null)w=4;else{const ds=(now-t)/864e5;w=ds<7?0.02+0.02*ds:1+Math.min(ds,28)/7;}
@@ -1188,7 +1233,7 @@ function confirmMeal(){
 function diary(){
   $("sub").textContent=`共 ${DI.length} 条记录`;
   const es=DI.slice().sort((a,b)=>b.t-a.t),g={};es.forEach(e=>(g[fd(e.t)]=g[fd(e.t)]||[]).push(e));
-  $("app").innerHTML=`<button class="go" style="margin:0 0 8px;font-size:16px;letter-spacing:.05em" onclick="exSheet()">导出日记(图片 / PDF / Word)</button><button class="sum" style="margin:0 0 12px" onclick="exportDi()">导出日记(CSV 表格)</button>`+(es.length?Object.keys(g).map(k=>`<h3 style="margin:16px 0 8px;font-family:var(--serif)">${k} 周${"日一二三四五六"[new Date(g[k][0].t).getDay()]}</h3>`+g[k].map(e=>`<div class="row" style="display:block;padding:12px;cursor:pointer" onclick="openDi('${e.id}')"><div class="tg" style="margin:0 0 8px">${ft(e.t)} · ${e.d.length} 道 · 点开看详情<button style="float:right;font-size:12px;color:var(--meat)" onclick="event.stopPropagation();delDi('${e.id}',this)">删除</button></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px">${e.mp?`<div class="em" style="width:44px;height:44px;outline:2px solid var(--gold)"><img data-k="${e.id}:m" data-f="th" alt=""></div>`:""}${e.d.map((x,i)=>{const d=dv(x);return `<div class="em" style="width:44px;height:44px;font-size:24px">${x.p?`<img data-k="${e.id}:${i}" data-f="th" alt="">`:d?emo(d):"🍽️"}</div>`}).join("")}</div><div style="line-height:1.7">${e.d.map(x=>x.n).join("、")}</div></div>`).join("")).join(""):'<div class="empty">还没有记录。开盲盒后点“确定这顿”,就会记在这里。</div>');
+  $("app").innerHTML=`<div class="diary-export-actions"><button class="diary-export-primary" onclick="exSheet()"><span>⇧</span><span><b>导出日记</b><small>图片 · PDF · Word</small></span></button><button class="diary-export-csv" onclick="exportDi()"><span>▦</span><span><b>导出 CSV 表格</b><small>适合 Excel 整理与统计</small></span></button></div>`+(es.length?Object.keys(g).map(k=>`<h3 style="margin:16px 0 8px;font-family:var(--serif)">${k} 周${"日一二三四五六"[new Date(g[k][0].t).getDay()]}</h3>`+g[k].map(e=>`<div class="row" style="display:block;padding:12px;cursor:pointer" onclick="openDi('${e.id}')"><div class="tg" style="margin:0 0 8px">${ft(e.t)} · ${e.d.length} 道 · 点开看详情<button style="float:right;font-size:12px;color:var(--meat)" onclick="event.stopPropagation();delDi('${e.id}',this)">删除</button></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px">${e.mp?`<div class="em" style="width:44px;height:44px;outline:2px solid var(--gold)"><img data-k="${e.id}:m" data-f="th" alt=""></div>`:""}${e.d.map((x,i)=>{const d=dv(x);return `<div class="em" style="width:44px;height:44px;font-size:24px">${x.p?`<img data-k="${e.id}:${i}" data-f="th" alt="">`:d?emo(d):"🍽️"}</div>`}).join("")}</div><div style="line-height:1.7">${e.d.map(x=>x.n).join("、")}</div></div>`).join("")).join(""):'<div class="empty">还没有记录。开盲盒后点“确定这顿”,就会记在这里。</div>');
   hydrate($("app"));
 }
 function hydrate(root){root.querySelectorAll("img[data-k]").forEach(async el=>{const r=await phGet(el.dataset.k);if(r)el.src=r[el.dataset.f||"g"];});}
@@ -1300,7 +1345,7 @@ function nuTrend(e,range){
     </div>
   </div>`;
 }
-function openDi(id){
+function _openDiUnsafe(id){
   const e=DI.find(x=>x.id===id);if(!e)return;CUR=e;
   let el=$("pg");if(!el){el=document.createElement("div");el.id="pg";document.body.appendChild(el);}
   const kd=x=>x.m==="荤"?"meat":x.m==="素"?"veg":"mix";
@@ -1352,7 +1397,7 @@ function openDi(id){
 
   el.innerHTML=`<div class="pgbar"><span style="display:flex;gap:6px"><button onclick="closePg()">‹ 返回</button><button onclick="tab(0);closePg(true)">🏠 首页</button></span><span><button onclick="expDi('png')">图片</button><button onclick="expDi('pdf')">PDF</button><button onclick="expDi('doc')">Word</button></span></div>
   <div class="pgin"><div class="pgd">${fd(e.t)}</div><div class="pgt">周${"日一二三四五六"[new Date(e.t).getDay()]} ${ft(e.t)} · 共 ${e.d.length} 道</div>
-  ${nuCard(e)}${nuTrend(e, window._nuRange||"7")}
+  ${safeNuCard(e)}${safeNuTrend(e, window._nuRange||"7")}
   <div class="gal">
     <div class="gal-h"><span>实拍图</span><span class="tg">${gKeys.length}/3 张合照</span></div>
     <div class="gbig" id="gbig"><div class="gbig-track" id="gtrack" style="width:${Math.max(gKeys.length,1)*100}%">${groupSlides}</div>${dots}</div>
@@ -1377,6 +1422,22 @@ function openDi(id){
       if(th.scrollLeft>=max-4)dir=-1;if(th.scrollLeft<=2)dir=1;
       th.scrollBy({left:dir*36,behavior:"smooth"});
     },1600);
+  }
+}
+function safeNuCard(e){try{return nuCard(e);}catch(err){console.warn("日记营养卡片暂不可用",err);return "";}}
+function safeNuTrend(e,r){try{return nuTrend(e,r);}catch(err){console.warn("日记趋势暂不可用",err);return "";}}
+function openDi(id){
+  try{
+    const e=DI.find(x=>x&&String(x.id)===String(id));
+    if(!e){toast("没有找到这条日记");return;}
+    if(!Array.isArray(e.d))e.d=[];
+    e.d=e.d.filter(Boolean).map(x=>({...x}));
+    if(!Number.isFinite(+e.t))e.t=Date.now();
+    _openDiUnsafe(id);
+  }catch(err){
+    console.error("日记详情打开失败",err);
+    const el=$("pg");if(el)el.remove();
+    toast("日记详情暂时无法打开，已保护原始记录，请稍后重试");
   }
 }
 function bindGroupSwipe(n){
@@ -1730,44 +1791,45 @@ function weekRemoveDish(day,i){
   cell.dishes.splice(i,1);save();weekPlan();
 }
 function weekDrawDay(day,n){
-  ensureWeek();n=n||3;
-  const plan=typeof draw==="function"?draw(n,[]):[];
-  // draw returns array of dish objects from D
-  let res=plan;
-  if(!res||!res.length){
-    // fallback simple random
-    const pool=D.slice();res=[];
-    for(let i=0;i<Math.min(n,pool.length);i++){
-      const j=Math.floor(Math.random()*pool.length);res.push(pool.splice(j,1)[0]);
+  try{
+    ensureWeek();n=Math.max(1,Math.min(20,Number(n)||3));
+    if(!WP.days[day])WP.days[day]={dishes:[],done:false,note:""};
+    if(!Array.isArray(D)||!D.length){toast("菜库还是空的，请先添加菜品");return;}
+    let res=[];
+    try{if(typeof draw==="function")res=(draw(n,[])||[]).filter(Boolean);}catch(err){console.warn("盲盒算法异常，启用备用抽取",err);}
+    if(!res.length){
+      const pool=D.filter(Boolean).slice();
+      for(let i=0;i<Math.min(n,pool.length);i++){const j=Math.floor(Math.random()*pool.length);res.push(pool.splice(j,1)[0]);}
     }
-  }
-  WP.days[day].dishes=res.filter(Boolean).map(weekDishSnap);
-  WP.days[day].done=false;save();weekPlan();
+    if(!res.length){toast("没有可抽取的菜品");return;}
+    WP.days[day].dishes=res.map(weekDishSnap);WP.days[day].done=false;
+    save();weekPlan();toast("已为当天安排菜品");
+  }catch(err){console.error(err);toast("盲盒填当天失败："+(err.message||err));}
 }
 function weekAutoFill(){
-  ensureWeek();
-  const keys=Object.keys(WP.days).filter(k=>k>=WP.start).sort().slice(0,7);
-  const usedZ=[];
-  keys.forEach(k=>{
-    let res=[];
-    if(typeof draw==="function"){
-      // try a few times to reduce main-ingredient streak
+  try{
+    ensureWeek();
+    if(!Array.isArray(D)||!D.length){toast("菜库还是空的，请先添加菜品");return;}
+    const keys=Array.from({length:7},(_,i)=>{const d=parseYmd(WP.start);d.setDate(d.getDate()+i);return ymd(d);});
+    const usedZ=[];
+    keys.forEach(k=>{
+      if(!WP.days[k])WP.days[k]={dishes:[],done:false,note:""};
+      let res=[];
       for(let t=0;t<5;t++){
-        const cand=(draw(3,[])||[]).filter(Boolean);
-        const zs=cand.map(d=>d.z);
-        if(!zs.some(z=>usedZ.slice(-2).includes(z))){res=cand;break;}
-        res=cand;
+        try{
+          const cand=(typeof draw==="function"?(draw(3,[])||[]):[]).filter(Boolean);
+          if(cand.length){res=cand;if(!cand.some(d=>d.z&&usedZ.slice(-2).includes(d.z)))break;}
+        }catch(err){console.warn("排菜单抽取失败，使用备用抽取",err);break;}
       }
-    }
-    if(!res.length){
-      const pool=D.slice().sort(()=>Math.random()-0.5);
-      res=pool.slice(0,Math.min(3,pool.length));
-    }
-    WP.days[k].dishes=res.map(weekDishSnap);
-    WP.days[k].done=false;
-    res.forEach(d=>{if(d.z)usedZ.push(d.z);});
-  });
-  save();weekPlan();toast("已为本周排好菜单");
+      if(!res.length){
+        const pool=D.filter(Boolean).slice().sort(()=>Math.random()-.5);
+        res=pool.slice(0,Math.min(3,pool.length));
+      }
+      WP.days[k].dishes=res.map(weekDishSnap);WP.days[k].done=false;
+      res.forEach(d=>{if(d.z)usedZ.push(d.z);});
+    });
+    save();weekPlan();toast("已为本周排好菜单");
+  }catch(err){console.error(err);toast("一键排满本周失败："+(err.message||err));}
 }
 function weekToggleDone(day){
   ensureWeek();WP.days[day].done=!WP.days[day].done;save();weekPlan();
@@ -1809,8 +1871,8 @@ function weekShopList(){
 
 function shop(){
   $("sub").textContent="";
-  $("app").innerHTML=`<div class="menu-head"><h2>买菜</h2><p>常用平台 · 左滑编辑 · 长按排序</p></div>
-  <div class="menu-actions"><button type="button" onclick="editShop(-1)">＋ 添加买菜平台</button></div>`+(SH.length?`<div class="list" id="shopList">${SH.map((s,i)=>`<div class="shc" data-i="${i}"><div class="shc-actions"><button type="button" data-edit="${i}">编辑</button></div><div class="shc-front" data-i="${i}"><div class="shc-main">${shopIconHtml(s)}<div style="min-width:0"><div class="nm">${q(s.n)}</div><div class="tg">${q(linkTip(s))}</div></div><span class="go2">打开 ›</span></div></div></div>`).join("")}</div>`:`<div class="empty">还没有添加。点上面的按钮,粘贴网页链接或微信小程序分享链接即可。</div>`);
+  $("app").innerHTML=`<div class="shop-hero"><div><span class="shop-kicker">SHOPPING SHORTCUTS</span><h2>买菜</h2><p>常用购物平台，一键直达</p></div><span class="shop-hero-icon">🛒</span></div>
+  <div class="shop-add-wrap"><button type="button" class="shop-add" onclick="editShop(-1)"><span>＋</span> 添加买菜平台</button><span>左滑编辑 · 长按排序</span></div>`+(SH.length?`<div class="list" id="shopList">${SH.map((s,i)=>`<div class="shc" data-i="${i}"><div class="shc-actions"><button type="button" data-edit="${i}">编辑</button></div><div class="shc-front" data-i="${i}"><div class="shc-main">${shopIconHtml(s)}<div style="min-width:0"><div class="nm">${q(s.n)}</div><div class="tg">${q(linkTip(s))}</div></div><span class="go2">打开 ›</span></div></div></div>`).join("")}</div>`:`<div class="empty">还没有添加。点上面的按钮,粘贴网页链接或微信小程序分享链接即可。</div>`);
   bindShopGestures();
 }
 let _shopOpen=null,_drag={};
@@ -1978,7 +2040,7 @@ function nuCard(e){
 }
 function proc(f){return new Promise(res=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const mk=(w,h,q)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),r=Math.max(w/im.width,h/im.height),sw=im.width*r,sh=im.height*r;x.drawImage(im,(w-sw)/2,(h-sh)/2,sw,sh);return c.toDataURL("image/jpeg",q);};const o={g:mk(1200,900,.82),th:mk(480,360,.75)};URL.revokeObjectURL(u);res(o);};im.onerror=()=>res(null);im.src=u;});}
 function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();try{const bin=atob($("xsrc").textContent.trim()),u=Uint8Array.from(bin,c=>c.charCodeAt(0)),s=document.createElement("script");s.textContent=new TextDecoder().decode(u);document.head.appendChild(s);window.XLSX?ok():no(new Error("load"));}catch(e){no(new Error("load"));}});}
-function impSheet(){sheet(`<button class="x" onclick="closeSheet()">×</button><h2>导入表格</h2><div class="tg">使用菜品 Excel 模板。可在「分类 / 菜系 / 标签」列填写：中国菜、日韩料理、东南亚风味、西餐、其他（也支持川菜、日料、泰式等，会自动归类）。已有同名菜会跳过。</div><div class="fm"><label>1. 选择 Excel 文件<input id="i_x" type="file" accept=".xlsx,.xls"></label><label>2. 选择菜品照片(可多选,文件名要和表格里一致,可不选)<input id="i_p" type="file" accept="image/*" multiple></label><button class="go" id="i_go" onclick="runImp()">开始导入</button><div class="tg" id="i_msg"></div></div>`);}
+function impSheet(){sheet(`<button class="x" onclick="closeSheet()">×</button><h2>导入表格</h2><div class="tg">使用菜品 Excel 模板。可在「分类 / 菜系 / 标签」列填写：中餐、日韩料理、东南亚风味、西餐、其他（也支持川菜、日料、泰式等，会自动归类）。已有同名菜会跳过。</div><div class="fm"><label>1. 选择 Excel 文件<input id="i_x" type="file" accept=".xlsx,.xls"></label><label>2. 选择菜品照片(可多选,文件名要和表格里一致,可不选)<input id="i_p" type="file" accept="image/*" multiple></label><button class="go" id="i_go" onclick="runImp()">开始导入</button><div class="tg" id="i_msg"></div></div>`);}
 async function runImp(){
   const fx=$("i_x").files[0],msg=$("i_msg");if(!fx){msg.textContent="请先选择 Excel 文件";return;}
   $("i_go").disabled=true;msg.textContent="正在读取表格…";
@@ -2032,9 +2094,15 @@ async function runImp(){
 function afterChange(){bx.res=[];bx.locks=[];closeSheet();menu();}
 let pend;
 function editDish(k){
-  const d=k<0?{n:"",e:"🍽️",t:"菜",m:"荤",c:"热",f:"",z:"",r:"中国菜",i:[],s:[],v:""}:D[k];pend=undefined;
+  const d=k<0?{n:"",e:"🍽️",t:"菜",m:"荤",c:"热",f:"",z:"",r:"中餐",i:[],s:[],v:""}:D[k];pend=undefined;
   const o=(a,v)=>a.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
   sheet(`<button class="x" onclick="closeSheet()">×</button><h2>${k<0?"添加菜品":"编辑菜品"}</h2><div class="fm">
+  <div class="paste-import">
+    <div class="paste-import-head"><span>✦ 智能识别菜谱</span><small>粘贴菜谱文字，自动填入对应栏目</small></div>
+    <textarea id="f_paste" rows="4" placeholder="在这里粘贴菜谱内容，例如：菜名：宫保鸡丁\n食材：鸡胸肉 300g、花生 50g\n做法：1. 鸡肉切丁……"></textarea>
+    <button type="button" class="paste-parse" onclick="parseDishText()">识别并填充</button>
+    <div class="paste-hint" id="paste_hint">支持菜名、分类、类型、荤素、凉热、口味、主料、食材、做法和视频链接</div>
+  </div>
   <label>菜名<input id="f_n" value="${q(d.n)}"></label>
   <label>菜系分类<select id="f_r">${o(CATS,normCat(d.r))}</select></label>
   <div class="two"><label>类型<select id="f_t">${o(["菜","汤","主食"],d.t)}</select></label><label>荤素<select id="f_m">${o(["荤","素","荤素搭配"],d.m)}</select></label></div>
@@ -2046,6 +2114,38 @@ function editDish(k){
   <label>图片(自动裁成 4:3)<input id="f_p" type="file" accept="image/*" onchange="pick(this.files[0])"></label>
   <button class="go" onclick="saveDish(${k})">保存</button>
   ${k<0?"":`<button class="sum del" onclick="delDish(${k},this)">删除这道菜</button>`}</div>`);
+}
+function parseDishText(){
+  const el=$("f_paste"),hint=$("paste_hint");
+  const raw=(el&&el.value||"").trim();
+  if(!raw){if(hint)hint.textContent="请先粘贴菜谱文字";return;}
+  const fields={n:["菜名","名称","菜品名称"],r:["菜系分类","菜系","分类"],t:["类型","类别"],m:["荤素"],c:["凉热","冷热"],f:["口味","味道"],z:["主料","主要食材"],i:["食材","材料","用料"],s:["做法","步骤","制作步骤","烹饪步骤"],v:["视频链接","视频","链接"]};
+  const found={};let current="";
+  const lines=raw.replace(/\r/g,"\n").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  const keyMap={};Object.keys(fields).forEach(k=>fields[k].forEach(n=>keyMap[n]=k));
+  const add=(k,v)=>{if(!v)return;found[k]=found[k]?found[k]+"\n"+v:v;};
+  lines.forEach(line=>{
+    const m=line.match(/^\s*([^：:]{1,12})\s*[：:]\s*(.*)$/);
+    if(m){
+      const label=m[1].replace(/[一二三四五六七八九十\d、.．)\s]/g,"");
+      const key=keyMap[label]||keyMap[m[1].trim()];
+      if(key){current=key;add(key,m[2].trim());return;}
+    }
+    if(current)add(current,line.replace(/^\s*(?:[-*•]|\d+[.、．])\s*/,""));
+    else if(!found.n)found.n=line.replace(/^\s*(?:菜名)?\s*[：:]\s*/,"");
+  });
+  const set=(id,val)=>{const node=$(id);if(node&&val!=null&&String(val).trim())node.value=String(val).trim();};
+  const normList=v=>String(v||"").split(/\n|[；;]/).map(x=>x.trim()).filter(Boolean).join("\n");
+  set("f_n",found.n);
+  if(found.r)set("f_r",normCat(found.r.split("\n")[0]));
+  if(found.t){const v=found.t.match(/汤|主食|菜/);if(v)set("f_t",v[0]);}
+  if(found.m){const v=found.m.match(/荤素搭配|荤|素/);if(v)set("f_m",v[0]);}
+  if(found.c){const v=found.c.match(/凉|热/);if(v)set("f_c",v[0]);}
+  set("f_f",found.f);set("f_z",found.z);
+  set("f_i",normList(found.i));set("f_s",normList(found.s));
+  if(found.v){const u=found.v.match(/https?:\/\/\S+/);if(u)set("f_v",u[0]);}
+  const count=Object.keys(found).filter(k=>found[k]).length;
+  if(hint)hint.textContent=count?`✓ 已识别并填充 ${count} 个栏目，请检查后保存`:"未识别到标准栏目，请使用“栏目名：内容”的格式";
 }
 function pick(f){if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=1200;c.height=900;const x=c.getContext("2d"),r=Math.max(1200/im.width,900/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(1200-w)/2,(900-h)/2,w,h);pend=c.toDataURL("image/jpeg",.82);URL.revokeObjectURL(im.src);};im.src=URL.createObjectURL(f);}
 function saveDish(k){
