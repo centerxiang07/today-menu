@@ -509,6 +509,7 @@ function planFor(n){
   return out;
 }
 
+const APP_VER="v14-slots";
 let snd=true,AC=null;
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}if(AC&&AC.state==="suspended")AC.resume();return AC;}
 function tone(f,t0,dur,type,vol,f2){
@@ -930,6 +931,7 @@ function home(){
     <div class="line"><span class="lab">🔊 音效</span><button type="button" class="switch ${snd?"on":""}" id="sndsw" onclick="setSnd(!snd);this.className='switch '+(snd?'on':'')"><i></i></button></div>
     <button type="button" class="sum" style="width:100%" onclick="openSfxPicker()">音效风格 · ${(SFX_LIST.find(x=>x.id===sfxId)||{}).n||"清脆叮咚"}</button>
     <button class="go" id="go" onclick="run()">开盲盒 ✦</button>
+    <div class="tg" style="text-align:center;margin:0">版本 ${APP_VER}</div>
   </div>
   <div class="result-head">今日开盒结果</div>
   <div id="stage"></div>
@@ -1126,7 +1128,16 @@ function doBk(mode,b){
   sheet(`<button class="x" onclick="closeSheet()">×</button><h2>导入完成</h2>${nd||nu?`<div class="tg">日记新增 ${nd} 条,更新 ${nu} 条</div>`:""}<div class="tg">${r?`新增 ${r.add} 道,更新 ${r.upd} 道${r.del?`,删除 ${r.del} 道`:""}。现在共 ${D.length} 道。`:`已替换为备份内容,共 ${D.length} 道。`}</div>`);
 }
 let DI=[];
-const SLOTS={2:["荤热","素热"],3:["荤热","素热","汤凉"],4:["荤热","素热","凉","汤荤"],5:["荤热","荤热","素热","凉","汤"],6:["荤热","荤热","素热","素热","凉","汤"]};
+const SLOTS={1:["荤热"],2:["荤热","素热"],3:["荤热","素热","汤凉"],4:["荤热","素热","凉","汤荤"],5:["荤热","荤热","素热","凉","汤"],6:["荤热","荤热","素热","素热","凉","汤"]};
+function slotsFor(n){
+  n=Math.min(20,Math.max(1,n|0));
+  if(Object.prototype.hasOwnProperty.call(SLOTS,n))return slotsFor(n);
+  const base=["荤热","素热","凉","汤","荤热","素热"];
+  const out=[];
+  for(let i=0;i<n;i++)out.push(base[i%base.length]);
+  return out;
+}
+
 const SP={荤热:d=>d.t==="菜"&&d.m!=="素"&&d.c==="热",素热:d=>d.t==="菜"&&d.m!=="荤"&&d.c==="热",凉:d=>d.t==="菜"&&d.c==="凉",汤:d=>d.t==="汤",荤:d=>d.t==="菜"&&d.m!=="素",素:d=>d.t==="菜"&&d.m!=="荤"};
 const FALL={荤热:["荤"],素热:["素"],凉:["素热"],汤:["凉","素热"]};
 function hist(){const L={},Z={};DI.forEach(e=>e.d.forEach(x=>{if(!(L[x.n]>=e.t))L[x.n]=e.t;if(x.z&&!(Z[x.z]>=e.t))Z[x.z]=e.t;}));return{L,Z};}
@@ -1140,18 +1151,30 @@ function wt(d,k,u,H,now){
 }
 function wpick(a,f){const w=a.map(f);let r=Math.random()*w.reduce((s,x)=>s+x,0);for(let i=0;i<a.length;i++){r-=w[i];if(r<=0)return a[i];}return a[a.length-1];}
 function draw(n,keep,avoid){
-  const plan=SLOTS[n].slice(),out=keep.slice(),H=hist(),now=Date.now();
+  n=Math.min(20,Math.max(1,n|0));
+  const plan=slotsFor(n);
+  const out=[];
+  for(let i=0;i<n;i++) out[i]=(keep&&keep[i])?keep[i]:null;
+  const H=hist(),now=Date.now();
+  const fallback=()=>D.length?rnd(D):{n:"示例菜",t:"菜",m:"素",c:"热",f:"清淡",z:"时蔬",e:"🥬",i:[],s:[]};
   for(let i=0;i<n;i++){
     if(out[i])continue;
     const u=out.filter(Boolean);
-    let k=plan[i];
+    let k=plan[i]||"荤热";
     const hasSoup=D.some(d=>d.t==="汤"&&!u.includes(d));
     if(k==="汤凉")k=hasSoup?rnd(["汤","凉"]):"凉";
     if(k==="汤荤")k=hasSoup?rnd(["汤","荤热"]):"荤热";
     let pool=[];
-    for(const c of [k,...(FALL[k]||[])]){pool=D.filter(d=>SP[c](d)&&d!==avoid&&!u.includes(d)&&!u.some(x=>x.z===d.z));if(pool.length)break;}
+    const chain=[k,...(FALL[k]||[])];
+    for(const c of chain){
+      const pred=SP[c];
+      if(!pred)continue;
+      pool=D.filter(d=>pred(d)&&d!==avoid&&!u.includes(d)&&!u.some(x=>x.z&&d.z&&x.z===d.z));
+      if(pool.length)break;
+    }
     if(!pool.length)pool=D.filter(d=>d!==avoid&&!u.includes(d));
-    out[i]=pool.length?wpick(pool,d=>wt(d,k,u,H,now)):rnd(D);
+    if(!pool.length)pool=D.slice();
+    out[i]=pool.length?wpick(pool,d=>wt(d,k,u,H,now)):fallback();
   }
   return out;
 }
