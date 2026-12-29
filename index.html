@@ -510,7 +510,7 @@ function planFor(n){
   return out;
 }
 
-const APP_VER="v19-cloudsync";
+const APP_VER="v20-cuisine-mix";
 let snd=true,AC=null;
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}if(AC&&AC.state==="suspended")AC.resume();return AC;}
 function tone(f,t0,dur,type,vol,f2){
@@ -619,7 +619,9 @@ function openSfxPicker(){
 }
 
 function setSnd(v){snd=!!v;const a=$("s1"),b=$("s2"),sw=$("sndsw");if(a)a.className=snd?"on":"";if(b)b.className=snd?"":"on";if(sw)sw.className="switch "+(snd?"on":"");if(snd)try{SFX.ding(0);}catch(e){}}
-const bx={n:4,mode:"slot",res:[],locks:[]};let busy=false,timers=[],view=1,filt="全部",filtR="全部";
+const bx={n:4,mode:"slot",res:[],locks:[],cat:"中餐",mix:{},degraded:false};
+try{bx.cat=localStorage.getItem("eat-bx-cat")||"中餐";bx.mix=JSON.parse(localStorage.getItem("eat-bx-mix")||"{}")||{};}catch(e){}
+function saveBxPref(){try{localStorage.setItem("eat-bx-cat",bx.cat);localStorage.setItem("eat-bx-mix",JSON.stringify(bx.mix));}catch(e){}}let busy=false,timers=[],view=1,filt="全部",filtR="全部";
 
 
 const SEA_KW=["虾","蟹","贝","蚝","蛤","生蚝","扇贝","鱿鱼","墨鱼","海鲜","海参","鲍鱼","龙虾","带鱼","黄鱼","鲈鱼","巴沙","鲫鱼","草鱼","鲤鱼","鳝鱼","带鱼","鱼头","鱼片","鱼丸"];
@@ -929,6 +931,8 @@ function home(){
   $("sub").textContent="";
   $("app").innerHTML=`<div class="ctl">
     <div class="line"><span class="lab">🍴 这顿吃几道</span><div class="step"><button type="button" onclick="setN(-1)">−</button><b id="nn">${bx.n}</b><button type="button" onclick="setN(1)">+</button></div></div>
+    <div class="line" style="align-items:flex-start"><span class="lab">🍜 菜系</span><div class="chips" style="margin:0;justify-content:flex-end">${[...CATS,"全部"].map(c=>`<button type="button" class="${bx.cat===c?"on":""}" onclick="setBxCat('${c}')">${c}</button>`).join("")}</div></div>
+    ${COMBOS[bx.n]?`<div class="line" style="align-items:flex-start"><span class="lab">🥢 搭配</span><div class="chips" style="margin:0;justify-content:flex-end">${COMBOS[bx.n].map((c,i)=>`<button type="button" class="${(bx.mix[bx.n]|0)===i?"on":""}" onclick="setBxMix(${i})">${c[0]}</button>`).join("")}</div></div>`:`<div class="tg" style="text-align:center;margin:0">7 道以上按荤素凉汤轮换搭配</div>`}
     <div class="line"><span class="lab">选择模式</span><div class="seg"><button type="button" id="m1" class="${bx.mode==="slot"?"on":""}" onclick="setMode('slot')">🎰 老虎机</button><button type="button" id="m2" class="${bx.mode==="flip"?"on":""}" onclick="setMode('flip')">🃏 翻牌</button></div></div>
     <div class="line"><span class="lab">🔊 音效</span><button type="button" class="switch ${snd?"on":""}" id="sndsw" onclick="setSnd(!snd);this.className='switch '+(snd?'on':'')"><i></i></button></div>
     <button type="button" class="sum" style="width:100%" onclick="openSfxPicker()">音效风格 · ${(SFX_LIST.find(x=>x.id===sfxId)||{}).n||"清脆叮咚"}</button>
@@ -943,7 +947,9 @@ function home(){
   bx.res.length?paint(bx.res.map(d=>d),true):empty();
 }
 function empty(){$("stage").innerHTML='<div class="empty">选好道数，点「开盲盒」抽取今日菜单</div>';}
-function setN(x){if(busy)return;bx.n=Math.min(20,Math.max(1,bx.n+x));$("nn").textContent=bx.n;reset();}
+function setN(x){if(busy)return;bx.n=Math.min(20,Math.max(1,bx.n+x));bx.res=[];bx.locks=[];bx.logged=false;home();}
+function setBxCat(c){if(busy)return;bx.cat=c;saveBxPref();bx.res=[];bx.locks=[];bx.logged=false;home();}
+function setBxMix(i){if(busy)return;bx.mix[bx.n]=i;saveBxPref();bx.res=[];bx.locks=[];bx.logged=false;home();}
 function setMode(m){if(busy)return;bx.mode=m;$("m1").className=m==="slot"?"on":"";$("m2").className=m==="flip"?"on":"";reset();}
 function reset(){bx.res=[];bx.locks=[];$("sum").style.display="none";$("ok").style.display="none";bx.logged=false;empty();}
 function run(only){
@@ -957,6 +963,7 @@ function run(only){
     if(!D.length){toast("菜库是空的，先去菜库添加或导入菜品");return;}
     if(D.length&&!D.some(dishAllowed))toast("忌口过严没有可选菜，这次先放宽抽取");
     bx.res=draw(n,keep,only!==undefined?bx.res[only]:null);bx.logged=false;
+    if(bx.degraded)toast("所选菜系/搭配可选菜不够，这次已放宽抽取");
     if(!bx.res||!bx.res.length){toast("没有可抽的菜");return;}
     paint(keep,false);
   }catch(err){console.error(err);busy=false;toast("开盲盒出错："+((err&&err.message)||err));}
@@ -1201,20 +1208,28 @@ let DI=[];
 const SLOTS={1:["荤热"],2:["荤热","素热"],3:["荤热","素热","汤"],4:["荤热","素热","凉","汤"],5:["荤热","荤热","素热","凉","汤"],6:["荤热","荤热","素热","素热","凉","汤"]};
 function slotsFor(n){
   n=Math.min(20,Math.max(1,n|0));
-  if(Object.prototype.hasOwnProperty.call(SLOTS,n))return SLOTS[n].slice();
+  const cb=comboFor(n);if(cb)return cb[1].slice();
   const base=["荤热","素热","凉","汤","荤热","素热"];
   const out=[];
   for(let i=0;i<n;i++)out.push(base[i%base.length]);
   return out;
 }
 
-const SP={荤热:d=>d.t==="菜"&&d.m!=="素"&&d.c==="热",素热:d=>(d.t==="菜"||d.t==="主食")&&d.m==="素"&&d.c==="热",凉:d=>(d.t==="菜"||d.t==="主食")&&d.c==="凉",汤:d=>d.t==="汤",荤:d=>d.t==="菜"&&d.m!=="素",素:d=>(d.t==="菜"||d.t==="主食")&&d.m!=="荤"};
-const FALL={荤热:["荤"],素热:["素"],凉:["素热"],汤:["凉","素热"]};
+const SP={荤热:d=>d.t==="菜"&&d.m!=="素"&&d.c==="热",素热:d=>(d.t==="菜"||d.t==="主食")&&d.m==="素"&&d.c==="热",凉:d=>d.c==="凉"&&d.t!=="汤",汤:d=>d.t==="汤",荤:d=>d.t==="菜"&&d.m!=="素"&&d.c==="热",素:d=>(d.t==="菜"||d.t==="主食")&&d.m==="素"&&d.c==="热",随便:()=>true};
+const FALL={荤:["素","凉","汤"],素:["荤","凉","汤"],凉:["素","荤","汤"],汤:["素","凉","荤"],随便:[],荤热:["荤"],素热:["素"]};
+const COMBOS={
+1:[["随便一道",["随便"]]],
+2:[["一荤一素",["荤","素"]],["一荤一汤",["荤","汤"]],["两素",["素","素"]],["一荤一凉",["荤","凉"]]],
+3:[["一荤一素一汤",["荤","素","汤"]],["两荤一汤",["荤","荤","汤"]],["一荤两素",["荤","素","素"]],["两素一汤",["素","素","汤"]],["一荤一素一凉",["荤","素","凉"]]],
+4:[["两荤一素一汤",["荤","荤","素","汤"]],["一荤两素一汤",["荤","素","素","汤"]],["两荤一素一凉",["荤","荤","素","凉"]],["一荤一素一凉一汤",["荤","素","凉","汤"]]],
+5:[["两荤两素一汤",["荤","荤","素","素","汤"]],["三荤一素一汤",["荤","荤","荤","素","汤"]],["两荤一素一凉一汤",["荤","荤","素","凉","汤"]]],
+6:[["三荤两素一汤",["荤","荤","荤","素","素","汤"]],["两荤两素一凉一汤",["荤","荤","素","素","凉","汤"]],["三荤一素一凉一汤",["荤","荤","荤","素","凉","汤"]]]};
+function comboFor(n){const c=COMBOS[n];if(!c)return null;const i=Math.min(Math.max(0,bx.mix[n]|0),c.length-1);return c[i];}
 function hist(){const L={},Z={};(Array.isArray(DI)?DI:[]).forEach(e=>{if(!e||!Array.isArray(e.d))return;e.d.forEach(x=>{if(!x)return;if(!(L[x.n]>=e.t))L[x.n]=e.t;if(x.z&&!(Z[x.z]>=e.t))Z[x.z]=e.t;});});return{L,Z};}
 function wt(d,k,u,H,now){
   let w;const t=H.L[d.n];
   if(t==null)w=4;else{const ds=Math.max(0,(now-t)/864e5);w=ds<7?0.02+0.02*ds:1+Math.min(ds,28)/7;}
-  if((k==="荤热"&&d.m==="荤")||(k==="素热"&&d.m==="素"))w*=2;
+  if(((k==="荤热"||k==="荤")&&d.m==="荤")||((k==="素热"||k==="素")&&d.m==="素"))w*=2;
   const spicy=u.filter(x=>/辣/.test(x.f)).length;
   if(/辣/.test(d.f)&&spicy)w*=spicy>=2?0.02:0.1;
   if(u.some(x=>x.f&&x.f===d.f))w*=0.12;
@@ -1235,7 +1250,10 @@ function draw(n,keep,avoid){
   const out=[];
   for(let i=0;i<n;i++) out[i]=(keep&&keep[i])?keep[i]:null;
   const H=hist(),now=Date.now();
-  const base=prefPool(D);
+  bx.degraded=false;
+  const catList=(bx.cat&&bx.cat!=="全部")?D.filter(d=>normCat(d.r)===bx.cat):D;
+  if(!catList.length&&D.length)bx.degraded=true;
+  const base=prefPool(catList.length?catList:D);
   const avoidSet=new Set(Array.isArray(avoid)?avoid:(avoid?[avoid]:[]));
   const fallback=()=>D.length?rnd(D):{n:"示例菜",t:"菜",m:"素",c:"热",f:"清淡",z:"时蔬",e:"🥬",i:[],s:[]};
   for(let i=0;i<n;i++){
@@ -1244,17 +1262,19 @@ function draw(n,keep,avoid){
     let k=plan[i]||"荤热";
     const hasSoup=base.some(d=>d.t==="汤"&&!u.includes(d));
     if(k==="汤凉")k=hasSoup?rnd(["汤","凉"]):"凉";
-    if(k==="汤荤")k=hasSoup?rnd(["汤","荤热"]):"荤热";
+    if(k==="汤荤")k=hasSoup?rnd(["汤","荤"]):"荤";
     let pool=[];
     const chain=[k,...(FALL[k]||[])];
     for(const c of chain){
       const pred=SP[c];
       if(!pred)continue;
       pool=base.filter(d=>pred(d)&&!avoidSet.has(d)&&!u.includes(d)&&!u.some(x=>x.z&&d.z&&x.z===d.z));
-      if(pool.length)break;
+      if(pool.length){if(c!==k)bx.degraded=true;break;}
     }
-    if(!pool.length)pool=base.filter(d=>!avoidSet.has(d)&&!u.includes(d));
-    if(!pool.length)pool=D.filter(d=>!avoidSet.has(d)&&!u.includes(d));
+    if(u.length&&u.length===n-1&&u.every(x=>/辣/.test(x.f))){const ns=pool.filter(d=>!/辣/.test(d.f));if(ns.length)pool=ns;}
+    if(!pool.length){bx.degraded=true;pool=base.filter(d=>!avoidSet.has(d)&&!u.includes(d)&&!u.some(x=>x.z&&d.z&&x.z===d.z));}
+    if(!pool.length){bx.degraded=true;pool=base.filter(d=>!avoidSet.has(d)&&!u.includes(d));}
+    if(!pool.length){bx.degraded=true;pool=D.filter(d=>!avoidSet.has(d)&&!u.includes(d));}
     if(!pool.length)pool=D.slice();
     out[i]=pool.length?wpick(pool,d=>wt(d,k,u,H,now)):fallback();
   }
@@ -1887,7 +1907,7 @@ function weekDrawDay(day,n,btn){
     }
     if(!res.length){toast("没有可抽取的菜品");return;}
     WP.days[day].dishes=res.map(weekDishSnap);WP.days[day].done=false;
-    save();weekPlan();toast("已为当天安排菜品");
+    save();weekPlan();toast(bx.degraded?"所选菜系/搭配可选菜不够，已放宽抽取":"已为当天安排菜品");
   }catch(err){console.error(err);toast("盲盒填当天失败："+(err.message||err));}
 }
 function weekToggleDone(day){
